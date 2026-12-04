@@ -1,0 +1,356 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 40px 12px 90px;
+  background-color: #0d0d0d;
+  color: #00ff00;
+  font-family: "Courier New", Consolas, "MS Gothic", monospace;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* マトリックス風背景キャンバス */
+#matrixCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Windows98風 上部メニューバー */
+.menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 32px;
+  background-color: #c0c0c0;
+  border-bottom: 2px solid #808080;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  z-index: 1000;
+  font-family: "MS UI Gothic", sans-serif;
+  font-size: 14px;
+  color: #000;
+  user-select: none;
+}
+
+.menu-item {
+  position: relative;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item.active {
+  background-color: #000080;
+  color: #fff;
+}
+
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 170px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+  z-index: 1001;
+  color: #000;
+}
+
+.dropdown.show {
+  display: block;
+}
+
+.dropdown-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 1px solid #a0a0a0;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover:not(.disabled) {
+  background-color: #000080;
+  color: #fff;
+}
+
+.dropdown-item.disabled {
+  color: #707070;
+  cursor: not-allowed;
+}
+
+/* メインコンテナ */
+.container {
+  max-width: 600px;
+  margin: 12px auto 0;
+  background-color: rgba(18, 18, 18, 0.88);
+  border: 2px solid #00aa00;
+  padding: 16px;
+  box-shadow: 0 0 12px rgba(0, 170, 0, 0.25);
+}
+
+.sys-header {
+  font-size: 12px;
+  color: #00ffff;
+  border-bottom: 1px dashed #00aa00;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: 20px;
+  color: #ffffff;
+  margin: 0 0 12px;
+  letter-spacing: 1px;
+}
+
+h2 {
+  font-size: 17px;
+  color: #ffff00;
+  margin: 24px 0 10px;
+  border-left: 4px solid #ffff00;
+  padding-left: 8px;
+}
+
+.story_msg {
+  font-size: 14px;
+  color: #d0ffd0;
+  white-space: pre-line;
+  margin: 0 0 10px;
+}
+
+.keyword {
+  color: #00ffff;
+  font-weight: bold;
+}
+
+.highlight {
+  color: #ffff00;
+  font-weight: bold;
+}
+
+.mini_msg {
+  font-size: 12px;
+  color: #aaaaaa;
+  margin: 0 0 16px;
+}
+
+.step_msg {
+  font-size: 14px;
+  color: #00ffff;
+  margin: 14px 0 8px;
+}
+
+/* Windows95/98風 フォームパーツ */
+.win98-textarea,
+.win98-input {
+  width: 100%;
+  background-color: #c0c0c0;
+  color: #000000;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 16px; /* iOSズーム防止 */
+  padding: 8px;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  outline: none;
+  border-radius: 0;
+}
+
+.win98-textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.win98-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 18px;
+  background-color: #c0c0c0;
+  color: #000000;
+  font-family: "MS UI Gothic", sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.win98-btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 9px 17px 7px 19px;
+}
+
+/* エラー・システムメッセージ */
+.error_msg {
+  color: #ff3333;
+  font-size: 13px;
+  min-height: 20px;
+  margin: 6px 0;
+  font-weight: bold;
+}
+
+.success_msg {
+  color: #ffff00;
+  font-size: 14px;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #ffff00;
+  background-color: rgba(255, 255, 0, 0.08);
+  display: none;
+}
+
+/* SQL実行結果グリッド */
+.result-wrapper {
+  margin-top: 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background-color: #000000;
+  color: #00ff00;
+}
+
+.result-table th,
+.result-table td {
+  border: 1px solid #00ff00;
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.result-table th {
+  background-color: #003300;
+  color: #ffffff;
+}
+
+.row-count {
+  font-size: 12px;
+  color: #aaaaaa;
+  margin-top: 4px;
+}
+
+/* 回答エリア */
+.answer-box {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed #00aa00;
+}
+
+/* Windows95風 テーブル定義ポップアップ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.65);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.win95-modal {
+  width: 100%;
+  max-width: 440px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  color: #000000;
+  font-family: "MS UI Gothic", sans-serif;
+}
+
+.win95-titlebar {
+  background-color: #000080;
+  color: #ffffff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.win95-close-btn {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.win95-modal-body {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.schema-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  font-size: 13px;
+  font-family: "Courier New", Consolas, monospace;
+}
+
+.schema-table th,
+.schema-table td {
+  border: 1px solid #808080;
+  padding: 5px 7px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.schema-table th {
+  background-color: #dfdfdf;
+  color: #000000;
+}
+
+.pk-cell {
+  text-align: center !important;
+  font-weight: bold;
+}

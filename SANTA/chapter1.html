@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S.A.N.T.A. System - Chapter 1</title>
+  <link rel="stylesheet" href="santa_style.css">
+</head>
+<body>
+
+  <!-- 背景アニメーション -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- 上部メニューバー -->
+  <nav class="menubar">
+    <div class="menu-item" id="menuTables" onclick="toggleMenu('dropdownTables', 'menuTables', event)">
+      Table Lists
+      <div class="dropdown" id="dropdownTables">
+        <div class="dropdown-item" onclick="openTableModal('t_presents', event)">t_presents</div>
+      </div>
+    </div>
+    <div class="menu-item" id="menuPages" onclick="toggleMenu('dropdownPages', 'menuPages', event)">
+      Pages
+      <div class="dropdown" id="dropdownPages">
+        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1 (Current)</div>
+        <div class="dropdown-item disabled">Chapter 2 [LOCKED]</div>
+        <div class="dropdown-item disabled">Chapter 3 [LOCKED]</div>
+        <div class="dropdown-item disabled">Chapter 4 [LOCKED]</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- メインコンテンツ -->
+  <main class="container">
+    <div class="sys-header">
+      SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV1] [STATUS: ALERT]
+    </div>
+
+    <h1>==STORY==</h1>
+    <p class="story_msg">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』に不正アクセスを検知。
+クリスマスプレゼントの配送先データが、何者かによって暗号化されてしまった！
+
+わたしはシステム保守のエンジニアだ。
+管理者権限がロックされ、残されたのは閲覧専用のゲスト端末のみ。
+幸い、データは全てデータベース内に保管されている。
+データを辿っていけば、プレゼントの在り処を特定できるはずだ。
+
+<span class="keyword">*SQL*</span>を使って、わたしと一緒にデータを復元してくれ。</p>
+    <p class="mini_msg">（SQLの書き方がわからない場合は、＊＊＊＊に聞いてください）</p>
+
+    <h2>[Chapter.1] プレゼントリストを確認せよ</h2>
+
+    <p class="step_msg">/* step1 t_presentsテーブルをselectしてみよう */</p>
+    <p class="mini_msg">※画面上部の「Table Lists」からテーブル構造を確認できます。</p>
+
+    <textarea id="sqlInput" class="win98-textarea" placeholder="例: SELECT * FROM t_presents"></textarea>
+    <p id="sqlError" class="error_msg"></p>
+    <button type="button" class="win98-btn" onclick="executeSQL()">SQL実行</button>
+
+    <!-- SQL実行結果グリッド -->
+    <div id="resultArea" class="result-wrapper"></div>
+
+    <!-- 回答入力エリア -->
+    <div class="answer-box">
+      <p class="step_msg">/* step2 select結果を確認して、"あなた(YOU)"のlocation_idを回答に入力しよう */</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="location_idを入力">
+      <p id="answerError" class="error_msg"></p>
+      <button type="button" class="win98-btn" onclick="checkAnswer()">回答を送信</button>
+
+      <div id="clearBox" class="success_msg">
+        <div>&gt; AUTHENTICATION PASSED.</div>
+        <div>なるほど…君の配送先IDは暗号化されているようだな。</div>
+        <div>配送ログと復号辞書へのアクセス権限を開放した。次のフェーズへ進んでくれ。</div>
+        <div style="margin-top: 12px;">
+          <a href="chapter2.html" class="win98-btn">Chapter 2 へ進む &gt;&gt;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- テーブル定義ポップアップ -->
+  <div id="tableModal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="win95-modal">
+      <div class="win95-titlebar">
+        <span id="modalTitle">Table: t_presents</span>
+        <button type="button" class="win95-close-btn" onclick="closeTableModal()">×</button>
+      </div>
+      <div class="win95-modal-body">
+        <table class="schema-table">
+          <thead>
+            <tr>
+              <th>PK</th>
+              <th>Column Name</th>
+              <th>Nullable</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="modalSchemaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共通SQL解釈エンジン -->
+  <script src="santa_sql.js"></script>
+
+  <script>
+    /* =========================================
+       1. マトリックス風背景アニメーション
+       ========================================= */
+    const canvas = document.getElementById("matrixCanvas");
+    const ctx = canvas.getContext("2d");
+    const fontSize = 14;
+    let columns = 0;
+    let drops = [];
+
+    function initMatrix() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1).map(() => Math.floor(Math.random() * -30));
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(13, 13, 13, 0.12)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#006600";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = Math.random() > 0.5 ? "1" : "0";
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    initMatrix();
+    window.addEventListener("resize", initMatrix);
+    setInterval(drawMatrix, 100);
+
+    /* =========================================
+       2. メニューバー＆テーブル定義モーダル制御
+       ========================================= */
+    const TABLE_SCHEMAS = {
+      t_presents: [
+        { pk: "*", name: "presents_id", nullable: "not null", type: "string" },
+        { pk: "",  name: "location_id", nullable: "not null", type: "string" },
+        { pk: "",  name: "recipient_id", nullable: "not null", type: "string" },
+        { pk: "",  name: "updated_at", nullable: "", type: "datetime" }
+      ]
+    };
+
+    function closeAllMenus() {
+      document.querySelectorAll(".dropdown").forEach(el => el.classList.remove("show"));
+      document.querySelectorAll(".menu-item").forEach(el => el.classList.remove("active"));
+    }
+
+    function toggleMenu(dropdownId, menuId, event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById(dropdownId);
+      const menuItem = document.getElementById(menuId);
+      const isOpen = dropdown.classList.contains("show");
+      closeAllMenus();
+      if (!isOpen) {
+        dropdown.classList.add("show");
+        menuItem.classList.add("active");
+      }
+    }
+
+    document.addEventListener("click", closeAllMenus);
+
+    function openTableModal(tableName, event) {
+      event.stopPropagation();
+      closeAllMenus();
+
+      const schema = TABLE_SCHEMAS[tableName];
+      if (!schema) return;
+
+      document.getElementById("modalTitle").textContent = "Table:" + tableName;
+      const tbody = document.getElementById("modalSchemaBody");
+      tbody.innerHTML = "";
+
+      schema.forEach(col => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="pk-cell">${col.pk}</td>
+          <td>${col.name}</td>
+          <td>${col.nullable}</td>
+          <td>${col.type}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("tableModal").classList.add("show");
+    }
+
+    function closeTableModal() {
+      document.getElementById("tableModal").classList.remove("show");
+    }
+
+    function closeModalOnOverlay(event) {
+      if (event.target.id === "tableModal") {
+        closeTableModal();
+      }
+    }
+
+    /* =========================================
+       3. データベース定義（Chapter 1）
+       ========================================= */
+    const DB = {
+      t_presents: [
+        {
+          presents_id: "PR_A1_01",
+          location_id: "L01_X8",
+          recipient_id: "TARGET_A",
+          updated_at: "2026-12-25 00:01:12"
+        },
+        {
+          presents_id: "PR_B2_02",
+          location_id: "L02_K4",
+          recipient_id: "TARGET_B",
+          updated_at: "2026-12-25 00:01:45"
+        },
+        {
+          presents_id: "PR_X9_03",
+          location_id: "L99_Z7",
+          recipient_id: "YOU",
+          updated_at: "2026-12-25 00:02:09"
+        }
+      ]
+    };
+
+    const CHAPTER1_ANSWER = "L99_Z7";
+
+    /* =========================================
+       4. SQL実行＆グリッド描画（santa_sql.js を使用）
+       ========================================= */
+    function executeSQL() {
+      const rawInput = document.getElementById("sqlInput").value;
+      const errorEl = document.getElementById("sqlError");
+      const resultArea = document.getElementById("resultArea");
+
+      errorEl.textContent = "";
+      resultArea.innerHTML = "";
+
+      const res = SantaSQL.execute(rawInput, DB);
+      if (!res.ok) {
+        errorEl.textContent = res.error;
+        return;
+      }
+
+      renderResultTable(res.columns, res.rows);
+    }
+
+    function renderResultTable(columns, rows) {
+      const resultArea = document.getElementById("resultArea");
+
+      if (rows.length === 0) {
+        resultArea.innerHTML = `<div class="row-count">0 rows returned.</div>`;
+        return;
+      }
+
+      let html = `<table class="result-table"><thead><tr>`;
+      columns.forEach(col => {
+        html += `<th>${col}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      rows.forEach(row => {
+        html += `<tr>`;
+        columns.forEach(col => {
+          html += `<td>${row[col]}</td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      html += `<div class="row-count">${rows.length} row(s) returned.</div>`;
+      resultArea.innerHTML = html;
+    }
+
+    /* =========================================
+       5. 回答チェック
+       ========================================= */
+    function checkAnswer() {
+      const input = document.getElementById("answerInput").value.trim();
+      const errorEl = document.getElementById("answerError");
+      const clearBox = document.getElementById("clearBox");
+
+      errorEl.textContent = "";
+
+      if (!input) {
+        errorEl.textContent = "ERROR: 回答を入力してください。";
+        return;
+      }
+
+      if (input.toUpperCase() === CHAPTER1_ANSWER) {
+        clearBox.style.display = "block";
+        clearBox.scrollIntoView({ behavior: "smooth" });
+      } else {
+        errorEl.textContent = "ERROR: 回答が一致しません。recipient_id が 'YOU' のレコードを確認してください。";
+      }
+    }
+  </script>
+</body>
+</html>
