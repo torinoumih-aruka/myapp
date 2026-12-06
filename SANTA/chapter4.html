@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S.A.N.T.A. System - Chapter 4 (FINAL)</title>
+  <link rel="stylesheet" href="santa_style.css">
+</head>
+<body>
+
+  <canvas id="matrixCanvas"></canvas>
+
+  <nav class="menubar">
+    <div class="menu-item" id="menuTables" onclick="SantaUI.toggleMenu('dropdownTables', 'menuTables', event)">
+      Table Lists
+      <div class="dropdown" id="dropdownTables">
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_presents', event)">t_presents</div>
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_delivery_logs', event)">t_delivery_logs</div>
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('m_decode_lv1', event)">m_decode_lv1</div>
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('sys_tables', event)">sys_tables</div>
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_access_logs', event)">t_access_logs</div>
+        <div class="dropdown-item" onclick="SantaUI.openTableModal('m_decode_lv2', event)">m_decode_lv2</div>
+      </div>
+    </div>
+    <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
+      Pages
+      <div class="dropdown" id="dropdownPages">
+        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1</div>
+        <div class="dropdown-item" onclick="location.href='chapter2.html'">Chapter 2</div>
+        <div class="dropdown-item" onclick="location.href='chapter3.html'">Chapter 3</div>
+        <div class="dropdown-item" onclick="location.href='chapter4.html'">Chapter 4 (Current)</div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="sys-header">
+      SYS://S.A.N.T.A._NETWORK [AUTH: PARTIAL_DBA] [PHASE: 4/4 FINAL]
+    </div>
+
+    <h1>==FINAL DECRYPTION==</h1>
+    <p class="story_msg"><span class="highlight">dba(Data Base Administrator)権限を一部にだけ付与することに成功した。</span>
+<span class="keyword">decode</span>関数の先頭に"<span class="keyword">dba_</span>"と付け加えることで、アクセスできなかったテーブルにもアクセスできるようになるはずだ。
+
+いよいよ最終局面だ。
+第1章で見た <span class="highlight">t_presents</span> には、最初から真の隠し場所が埋め込まれていた。
+
+エンジニアとしての解析の結果、暗号の仕組みが判明した。
+1. 隠し辞書の名前は、これまでの辞書（<span class="keyword">m_decode_lv1</span>, <span class="keyword">m_decode_lv2</span>）の命名規則から推理し、<span class="keyword">DBA_DECODE()</span> で指定すれば復号できるはずだ。
+2. <span class="highlight">t_presents</span> の全レコードにおいて、<span class="keyword">location_id</span> の「右から2文字」に暗号コードが隠されている。
+3. さらに、復号した文字列の先頭にはノイズ（4文字）が付与されているため、必要な「右から2文字」だけを切り出す必要がある。
+
+<span class="keyword">LEFT()</span>・<span class="keyword">RIGHT()</span>・<span class="keyword">DBA_DECODE()</span> を入れ子（ネスト）にして実行し、プレゼントの在り処を暴いてくれ！</p>
+    <p class="mini_msg">※関数ネスト例：RIGHT(DBA_DECODE(RIGHT(カラム名, 2), '辞書名'), 2)</p>
+
+    <h2>[Chapter.4] 真の隠し場所を特定せよ</h2>
+
+    <p class="step_msg">/* step1 t_presents を隠し辞書と関数ネストで復号し、presents_id の末尾2桁順に並べよう */</p>
+
+    <textarea id="sqlInput" class="win98-textarea" placeholder="例: SELECT RIGHT(DBA_DECODE(RIGHT(location_id, 2), '???'), 2) FROM t_presents ORDER BY ..."></textarea>
+    <p id="sqlError" class="error_msg"></p>
+    <button type="button" class="win98-btn" onclick="SantaUI.executeSQL()">SQL実行</button>
+
+    <div id="resultArea" class="result-wrapper"></div>
+
+    <div class="answer-box">
+      <p class="step_msg">/* step2 導き出された「プレゼントの隠し場所」を回答に入力しよう */</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="隠し場所を入力">
+      <p id="answerError" class="error_msg"></p>
+      <button type="button" class="win98-btn" onclick="SantaUI.checkAnswer()">最終回答を送信</button>
+
+      <div id="clearBox" class="success_msg">
+        <div>&gt; SYSTEM RESTORED. ALL MISSIONS COMPLETED!</div>
+        <div style="margin-top: 8px; color: #00ffff; font-weight: bold;">
+          おめでとう！すべての暗号が解読された。
+        </div>
+        <div style="margin-top: 6px;">
+          さあ、今すぐ現実世界の『テレビのうら』を確認してくれ。<br>
+          メリークリスマス！
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="tableModal" class="modal-overlay" onclick="SantaUI.closeModalOnOverlay(event)">
+    <div class="win95-modal">
+      <div class="win95-titlebar">
+        <span id="modalTitle">Table</span>
+        <button type="button" class="win95-close-btn" onclick="SantaUI.closeTableModal()">×</button>
+      </div>
+      <div class="win95-modal-body">
+        <table class="schema-table">
+          <thead>
+            <tr>
+              <th>PK</th>
+              <th>Column Name</th>
+              <th>Nullable</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="modalSchemaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="santa_sql.js"></script>
+  <script src="santa_ui.js"></script>
+  <script>
+    const decodeLv1 = {
+      "C10": "裏のテーブル一覧",
+      "C20": "sys_tables",
+      "C30": "を調べろ",
+      "D01": "配送完了",
+      "D02": "異常なし",
+      "D03": "ノイズデータ"
+    };
+
+    const decodeLv2 = {
+      "A01": "t_presentsを",
+      "A02": "LV3辞書で",
+      "A03": "再暗号化した",
+      "N01": "定時バックアップ完了",
+      "N02": "ヘルスチェック正常"
+    };
+
+    // 【隠し辞書】通常の DECODE() では権限エラーになり、DBA_DECODE() でのみ復号可能
+    const decodeLv3 = {
+      "X8": "ERR_テレ",
+      "K4": "ERR_ビの",
+      "Z7": "ERR_うら"
+    };
+
+    SantaUI.init({
+      tableSchemas: {
+        t_presents: [
+          { pk: "*", name: "presents_id", nullable: "not null", type: "string" },
+          { pk: "",  name: "location_id", nullable: "not null", type: "string" },
+          { pk: "",  name: "recipient_id", nullable: "not null", type: "string" },
+          { pk: "",  name: "updated_at", nullable: "", type: "datetime" }
+        ],
+        t_delivery_logs: [
+          { pk: "*", name: "log_id", nullable: "not null", type: "number" },
+          { pk: "",  name: "location_id", nullable: "not null", type: "string" },
+          { pk: "",  name: "seq", nullable: "not null", type: "number" },
+          { pk: "",  name: "cipher_text", nullable: "not null", type: "string" },
+          { pk: "",  name: "logged_at", nullable: "", type: "datetime" }
+        ],
+        m_decode_lv1: [
+          { pk: "*", name: "code", nullable: "not null", type: "string" },
+          { pk: "",  name: "decoded_text", nullable: "not null", type: "string" }
+        ],
+        sys_tables: [
+          { pk: "*", name: "table_name", nullable: "not null", type: "string" },
+          { pk: "",  name: "auth_level", nullable: "not null", type: "string" },
+          { pk: "",  name: "description", nullable: "", type: "string" }
+        ],
+        t_access_logs: [
+          { pk: "*", name: "log_id", nullable: "not null", type: "number" },
+          { pk: "",  name: "user_id", nullable: "not null", type: "string" },
+          { pk: "",  name: "seq", nullable: "not null", type: "number" },
+          { pk: "",  name: "action_code", nullable: "not null", type: "string" },
+          { pk: "",  name: "accessed_at", nullable: "", type: "datetime" }
+        ],
+        m_decode_lv2: [
+          { pk: "*", name: "code", nullable: "not null", type: "string" },
+          { pk: "",  name: "decoded_text", nullable: "not null", type: "string" }
+        ]
+      },
+      decodeTables: {
+        m_decode_lv1: decodeLv1,
+        m_decode_lv2: decodeLv2
+      },
+      dbaDecodeTables: {
+        m_decode_lv3: decodeLv3
+      },
+      db: {
+        t_presents: [
+          { presents_id: "PR_B2_02", location_id: "L02_K4", recipient_id: "TARGET_B", updated_at: "2026-12-25 00:01:45" },
+          { presents_id: "PR_X9_03", location_id: "L99_Z7", recipient_id: "YOU",      updated_at: "2026-12-25 00:02:09" },
+          { presents_id: "PR_A1_01", location_id: "L01_X8", recipient_id: "TARGET_A", updated_at: "2026-12-25 00:01:12" }
+        ],
+        t_delivery_logs: [
+          { log_id: 101, location_id: "L99_Z7", seq: 3, cipher_text: "C30", logged_at: "2026-12-25 00:05:01" },
+          { log_id: 102, location_id: "L01_X8", seq: 1, cipher_text: "D01", logged_at: "2026-12-25 00:05:02" },
+          { log_id: 103, location_id: "L99_Z7", seq: 1, cipher_text: "C10", logged_at: "2026-12-25 00:05:03" },
+          { log_id: 104, location_id: "L02_K4", seq: 1, cipher_text: "D02", logged_at: "2026-12-25 00:05:04" },
+          { log_id: 105, location_id: "L99_Z7", seq: 2, cipher_text: "C20", logged_at: "2026-12-25 00:05:05" },
+          { log_id: 106, location_id: "L01_X8", seq: 2, cipher_text: "D03", logged_at: "2026-12-25 00:05:06" }
+        ],
+        m_decode_lv1: Object.entries(decodeLv1).map(([code, decoded_text]) => ({ code, decoded_text })),
+        sys_tables: [
+          { table_name: "t_presents",      auth_level: "LV1", description: "プレゼント配送管理" },
+          { table_name: "t_delivery_logs", auth_level: "LV1", description: "配送エラーログ" },
+          { table_name: "m_decode_lv1",    auth_level: "LV1", description: "復号辞書（レベル1）" },
+          { table_name: "t_access_logs",   auth_level: "LV2", description: "不正アクセス履歴" },
+          { table_name: "m_decode_lv2",    auth_level: "LV2", description: "復号辞書（レベル2）" }
+        ],
+        t_access_logs: [
+          { log_id: 501, user_id: "SYSTEM",   seq: 1, action_code: "N01", accessed_at: "2026-12-25 00:00:01" },
+          { log_id: 502, user_id: "INTRUDER", seq: 2, action_code: "A02", accessed_at: "2026-12-25 00:02:01" },
+          { log_id: 503, user_id: "INTRUDER", seq: 3, action_code: "A03", accessed_at: "2026-12-25 00:02:05" },
+          { log_id: 504, user_id: "SYSTEM",   seq: 2, action_code: "N02", accessed_at: "2026-12-25 00:02:08" },
+          { log_id: 505, user_id: "INTRUDER", seq: 1, action_code: "A01", accessed_at: "2026-12-25 00:02:00" }
+        ],
+        m_decode_lv2: Object.entries(decodeLv2).map(([code, decoded_text]) => ({ code, decoded_text }))
+      },
+      answer: ["テレビのうら", "テレビの裏", "てれびのうら", "てれびの裏"],
+      answerErrorMsg: "ERROR: 回答が一致しません。DBA_DECODE関数と隠し辞書名、関数のネストを確認してください。"
+    });
+  </script>
+</body>
+</html>

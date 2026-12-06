@@ -47,9 +47,24 @@ window.SantaSQL = (function () {
   }
 
   /**
+   * SELECT句の1項目から「式」と「別名(AS)」を分離
+   * 例: "location_id as 場所ID" -> { expr: "location_id", alias: "場所ID" }
+   */
+  function parseSelectItem(item) {
+    const trimmed = item.trim();
+    const asMatch = trimmed.match(/^(.+?)\s+as\s+([^\s]+)$/i);
+    if (asMatch) {
+      const expr = asMatch[1].trim();
+      const alias = asMatch[2].trim().replace(/^["']|["']$/g, "");
+      return { expr, alias };
+    }
+    return { expr: trimmed, alias: trimmed };
+  }
+
+  /**
    * 式を評価（カラム名、リテラル、関数ネストに対応）
    */
-  function evaluateExpr(expr, row, validCols, decodeTables) {
+  function evaluateExpr(expr, row, validCols, decodeTables, dbaDecodeTables) {
     const trimmed = expr.trim();
 
     // 文字列リテラル ('...' または "...")
@@ -73,8 +88,8 @@ window.SantaSQL = (function () {
         if (args.length !== 2) {
           throw new Error("SYNTAX ERROR: LEFT関数は引数を2つ指定してください。（例: LEFT(col, 3)）");
         }
-        const str = String(evaluateExpr(args[0], row, validCols, decodeTables));
-        const len = Number(evaluateExpr(args[1], row, validCols, decodeTables));
+        const str = String(evaluateExpr(args[0], row, validCols, decodeTables, dbaDecodeTables));
+        const len = Number(evaluateExpr(args[1], row, validCols, decodeTables, dbaDecodeTables));
         if (Number.isNaN(len) || len < 0) {
           throw new Error("ERROR: LEFT関数の第2引数は0以上の数値で指定してください。");
         }
@@ -85,8 +100,8 @@ window.SantaSQL = (function () {
         if (args.length !== 2) {
           throw new Error("SYNTAX ERROR: RIGHT関数は引数を2つ指定してください。（例: RIGHT(col, 2)）");
         }
-        const str = String(evaluateExpr(args[0], row, validCols, decodeTables));
-        const len = Number(evaluateExpr(args[1], row, validCols, decodeTables));
+        const str = String(evaluateExpr(args[0], row, validCols, decodeTables, dbaDecodeTables));
+        const len = Number(evaluateExpr(args[1], row, validCols, decodeTables, dbaDecodeTables));
         if (Number.isNaN(len) || len < 0) {
           throw new Error("ERROR: RIGHT関数の第2引数は0以上の数値で指定してください。");
         }
@@ -97,13 +112,13 @@ window.SantaSQL = (function () {
         if (args.length < 2 || args.length > 3) {
           throw new Error("SYNTAX ERROR: SUBSTR関数は引数を2〜3個指定してください。（例: SUBSTR(col, 1, 3)）");
         }
-        const str = String(evaluateExpr(args[0], row, validCols, decodeTables));
-        const start = Number(evaluateExpr(args[1], row, validCols, decodeTables));
+        const str = String(evaluateExpr(args[0], row, validCols, decodeTables, dbaDecodeTables));
+        const start = Number(evaluateExpr(args[1], row, validCols, decodeTables, dbaDecodeTables));
         if (Number.isNaN(start) || start < 1) {
           throw new Error("ERROR: SUBSTR関数の開始位置は1以上の数値で指定してください。");
         }
         if (args.length === 3) {
-          const len = Number(evaluateExpr(args[2], row, validCols, decodeTables));
+          const len = Number(evaluateExpr(args[2], row, validCols, decodeTables, dbaDecodeTables));
           return str.substring(start - 1, start - 1 + len);
         }
         return str.substring(start - 1);
@@ -113,11 +128,29 @@ window.SantaSQL = (function () {
         if (args.length !== 2) {
           throw new Error("SYNTAX ERROR: DECODE関数は「DECODE(カラム名, '辞書テーブル名')」の形式で指定してください。");
         }
-        const key = String(evaluateExpr(args[0], row, validCols, decodeTables));
-        const dictName = String(evaluateExpr(args[1], row, validCols, decodeTables)).toLowerCase();
-        const dict = decodeTables[dictName];
-        if (!dict) {
+        const key = String(evaluateExpr(args[0], row, validCols, decodeTables, dbaDecodeTables));
+        const dictName = String(evaluateExpr(args[1], row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
+
+        if (!decodeTables[dictName]) {
+          if (dbaDecodeTables && dbaDecodeTables[dictName]) {
+            throw new Error(`PERMISSION DENIED: 復号辞書 '${dictName}' へのアクセス権限が不足しています。DBA権限の復号関数を使用してください。`);
+          }
           throw new Error(`ERROR: 復号辞書 '${dictName}' が見つからないか、アクセス権限がありません。`);
+        }
+        const dict = decodeTables[dictName];
+        return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : `[UNKNOWN:${key}]`;
+      }
+
+      if (funcName === "DBA_DECODE") {
+        if (args.length !== 2) {
+          throw new Error("SYNTAX ERROR: DBA_DECODE関数は「DBA_DECODE(カラム名, '辞書テーブル名')」の形式で指定してください。");
+        }
+        const key = String(evaluateExpr(args[0], row, validCols, decodeTables, dbaDecodeTables));
+        const dictName = String(evaluateExpr(args[1], row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
+
+        const dict = (dbaDecodeTables && dbaDecodeTables[dictName]) || decodeTables[dictName];
+        if (!dict) {
+          throw new Error(`ERROR: 復号辞書 '${dictName}' が見つかりません。`);
         }
         return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : `[UNKNOWN:${key}]`;
       }
@@ -136,12 +169,8 @@ window.SantaSQL = (function () {
 
   /**
    * 疑似SQLを実行して結果を返す
-   * @param {string} rawInput - 入力されたSQL文字列
-   * @param {Object} db - テーブルデータ { tableName: [ { col: val }, ... ] }
-   * @param {Object} [decodeTables={}] - DECODE用辞書 { dictName: { code: decoded } }
-   * @returns {{ ok: boolean, columns?: string[], rows?: Object[], error?: string }}
    */
-  function execute(rawInput, db, decodeTables = {}) {
+  function execute(rawInput, db, decodeTables = {}, dbaDecodeTables = {}) {
     const normalized = String(rawInput || "")
       .replace(/ /g, " ")
       .replace(/\s+/g, " ")
@@ -153,7 +182,6 @@ window.SantaSQL = (function () {
       return { ok: false, error: "ERROR: SQL文が入力されていません。" };
     }
 
-    // 基本構文パース
     const sqlRegex = /^select\s+(.+?)\s+from\s+([a-zA-Z0-9_]+)(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(.+?))?$/i;
     const match = normalized.match(sqlRegex);
 
@@ -181,7 +209,7 @@ window.SantaSQL = (function () {
     const validCols = rows.length > 0 ? Object.keys(rows[0]) : [];
 
     try {
-      // WHERE句の評価（AND区切りに対応）
+      // WHERE句の評価
       if (wherePart) {
         const conditions = wherePart.split(/\s+and\s+/i);
         for (const cond of conditions) {
@@ -194,11 +222,10 @@ window.SantaSQL = (function () {
           const rightExpr = condMatch[3].trim();
 
           rows = rows.filter(row => {
-            const leftVal = String(evaluateExpr(leftExpr, row, validCols, decodeTables)).toLowerCase();
-            // 右辺がクォートなしの文字列でも値として扱えるようにフォールバック
+            const leftVal = String(evaluateExpr(leftExpr, row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
             let rightVal;
             try {
-              rightVal = String(evaluateExpr(rightExpr, row, validCols, decodeTables)).toLowerCase();
+              rightVal = String(evaluateExpr(rightExpr, row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
             } catch (_) {
               rightVal = rightExpr.replace(/^['"]|['"]$/g, "").toLowerCase();
             }
@@ -209,20 +236,19 @@ window.SantaSQL = (function () {
         }
       }
 
-      // ORDER BY句の評価（式や関数もソート可能）
+      // ORDER BY句の評価
       if (orderPart) {
         const orderMatch = orderPart.match(/^(.+?)(?:\s+(asc|desc))?$/i);
         const orderExpr = orderMatch[1].trim();
         const orderDir = orderMatch[2] ? orderMatch[2].toLowerCase() : "asc";
 
-        // 事前に式が有効か1行目でチェック
         if (rows.length > 0) {
-          evaluateExpr(orderExpr, rows[0], validCols, decodeTables);
+          evaluateExpr(orderExpr, rows[0], validCols, decodeTables, dbaDecodeTables);
         }
 
         rows.sort((a, b) => {
-          const valA = evaluateExpr(orderExpr, a, validCols, decodeTables);
-          const valB = evaluateExpr(orderExpr, b, validCols, decodeTables);
+          const valA = evaluateExpr(orderExpr, a, validCols, decodeTables, dbaDecodeTables);
+          const valB = evaluateExpr(orderExpr, b, validCols, decodeTables, dbaDecodeTables);
 
           const numA = Number(valA);
           const numB = Number(valB);
@@ -237,7 +263,7 @@ window.SantaSQL = (function () {
         });
       }
 
-      // SELECT句の評価
+      // SELECT句の評価（AS 別名対応）
       let columns = [];
       let outputRows = [];
 
@@ -245,22 +271,20 @@ window.SantaSQL = (function () {
         columns = validCols;
         outputRows = rows;
       } else {
-        const selectItems = splitTopLevel(selectPart, ",");
-        columns = selectItems.map(item => item.trim());
+        const parsedItems = splitTopLevel(selectPart, ",").map(parseSelectItem);
+        columns = parsedItems.map(item => item.alias);
 
-        // 0件でも構文・カラムチェックを行うためダミー評価は行わず、レコードごとに評価
         outputRows = rows.map(row => {
           const out = {};
-          columns.forEach(colExpr => {
-            out[colExpr] = evaluateExpr(colExpr, row, validCols, decodeTables);
+          parsedItems.forEach(item => {
+            out[item.alias] = evaluateExpr(item.expr, row, validCols, decodeTables, dbaDecodeTables);
           });
           return out;
         });
 
-        // 0件のときでもカラム存在チェックを行いたい場合
         if (rows.length === 0 && db[tableName].length > 0) {
-          columns.forEach(colExpr => {
-            evaluateExpr(colExpr, db[tableName][0], validCols, decodeTables);
+          parsedItems.forEach(item => {
+            evaluateExpr(item.expr, db[tableName][0], validCols, decodeTables, dbaDecodeTables);
           });
         }
       }

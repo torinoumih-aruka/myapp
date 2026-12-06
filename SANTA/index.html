@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S.A.N.T.A. System - LOGIN</title>
+  <link rel="stylesheet" href="santa_style.css">
+  <style>
+    body {
+      padding-top: 24px;
+    }
+
+    .login-field {
+      margin-bottom: 16px;
+    }
+
+    .login-label {
+      display: block;
+      font-size: 14px;
+      color: #00ffff;
+      margin-bottom: 6px;
+    }
+
+    .password-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .password-prefix {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffff00;
+      white-space: nowrap;
+    }
+
+    .win98-input[readonly] {
+      background-color: #a8a8a8;
+      color: #333333;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景アニメーション -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- メインコンテナ -->
+  <main class="container">
+    <div class="sys-header">
+      SYS://S.A.N.T.A._NETWORK [AUTH: REQUIRED] [STATUS: LOCKED]
+    </div>
+
+    <h1>==SYSTEM LOGIN==</h1>
+    <p class="story_msg">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。
+パスワードは半角数字12桁で入力してください</p>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label class="login-label" for="loginId">LOGIN ID</label>
+        <input
+          type="text"
+          id="loginId"
+          class="win98-input"
+          value="AJ1U48"
+          readonly
+        >
+      </div>
+
+      <div class="login-field">
+        <label class="login-label" for="loginPassword">PASSWORD</label>
+        <div class="password-row">
+          <span class="password-prefix">4_</span>
+          <input
+            type="text"
+            id="loginPassword"
+            class="win98-input"
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="半角数字12桁"
+          >
+        </div>
+      </div>
+
+      <button type="submit" class="win98-btn">ログイン</button>
+    </form>
+  </main>
+
+  <script src="santa_ui.js"></script>
+  <script>
+    // マトリックス背景のみ初期化
+    SantaUI.init({});
+
+    const CORRECT_PASSWORD = "902777206806";
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const input = document.getElementById("loginPassword").value.trim();
+
+      if (input === CORRECT_PASSWORD) {
+        location.href = "chapter1.html";
+      } else {
+        alert("ログインパスワードが間違っています");
+      }
+    }
+  </script>
+</body>
+</html>

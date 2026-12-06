@@ -354,3 +354,62 @@ h2 {
   text-align: center !important;
   font-weight: bold;
 }
+
+/* クエリ履歴モーダル用スタイル */
+.history-list {
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.history-item {
+  padding: 8px;
+  border-bottom: 1px solid #cccccc;
+  cursor: pointer;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-item.selected {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.history-time {
+  font-size: 11px;
+  color: #555555;
+  margin-bottom: 2px;
+}
+
+.history-item.selected .history-time {
+  color: #d0d0ff;
+}
+
+.history-empty {
+  padding: 16px;
+  text-align: center;
+  color: #666666;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.modal-footer .win98-btn {
+  margin-top: 0;
+  font-size: 13px;
+  padding: 6px 14px;
+}
