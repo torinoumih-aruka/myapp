@@ -86,20 +86,29 @@ window.SantaUI = (function () {
     event.stopPropagation();
     closeAllMenus();
 
-    const schema = currentConfig.tableSchemas[tableName];
-    if (!schema) return;
+    const schemaDef = currentConfig.tableSchemas[tableName];
+    if (!schemaDef) return;
 
-    document.getElementById("modalTitle").textContent = "Table:" + tableName;
+    // { comment, columns } 形式と従来の配列形式の両方に対応
+    const tableComment = Array.isArray(schemaDef) ? "" : (schemaDef.comment || "");
+    const columns = Array.isArray(schemaDef) ? schemaDef : (schemaDef.columns || []);
+
+    const titleText = tableComment
+      ? `Table:${tableName} (${tableComment})`
+      : `Table:${tableName}`;
+    document.getElementById("modalTitle").textContent = titleText;
+
     const tbody = document.getElementById("modalSchemaBody");
     tbody.innerHTML = "";
 
-    schema.forEach(col => {
+    columns.forEach(col => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="pk-cell">${col.pk || ""}</td>
-        <td>${col.name}</td>
-        <td>${col.nullable || ""}</td>
-        <td>${col.type}</td>
+        <td class="pk-cell">${escapeHtml(col.pk || "")}</td>
+        <td>${escapeHtml(col.name)}</td>
+        <td>${escapeHtml(col.nullable || "")}</td>
+        <td>${escapeHtml(col.type)}</td>
+        <td>${escapeHtml(col.comment || "")}</td>
       `;
       tbody.appendChild(tr);
     });

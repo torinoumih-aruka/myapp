@@ -96,6 +96,7 @@
               <th>Column Name</th>
               <th>Nullable</th>
               <th>Type</th>
+			  <th>Comments</th>
             </tr>
           </thead>
           <tbody id="modalSchemaBody"></tbody>
@@ -133,39 +134,57 @@
 
     SantaUI.init({
       tableSchemas: {
-        t_presents: [
-          { pk: "*", name: "presents_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "location_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "recipient_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "updated_at", nullable: "", type: "datetime" }
-        ],
-        t_delivery_logs: [
-          { pk: "*", name: "log_id", nullable: "not null", type: "number" },
-          { pk: "",  name: "location_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "seq", nullable: "not null", type: "number" },
-          { pk: "",  name: "cipher_text", nullable: "not null", type: "string" },
-          { pk: "",  name: "logged_at", nullable: "", type: "datetime" }
-        ],
-        m_decode_lv1: [
-          { pk: "*", name: "code", nullable: "not null", type: "string" },
-          { pk: "",  name: "decoded_text", nullable: "not null", type: "string" }
-        ],
-        sys_tables: [
-          { pk: "*", name: "table_name", nullable: "not null", type: "string" },
-          { pk: "",  name: "auth_level", nullable: "not null", type: "string" },
-          { pk: "",  name: "description", nullable: "", type: "string" }
-        ],
-        t_access_logs: [
-          { pk: "*", name: "log_id", nullable: "not null", type: "number" },
-          { pk: "",  name: "user_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "seq", nullable: "not null", type: "number" },
-          { pk: "",  name: "action_code", nullable: "not null", type: "string" },
-          { pk: "",  name: "accessed_at", nullable: "", type: "datetime" }
-        ],
-        m_decode_lv2: [
-          { pk: "*", name: "code", nullable: "not null", type: "string" },
-          { pk: "",  name: "decoded_text", nullable: "not null", type: "string" }
-        ]
+        t_presents: {
+          comment: "プレゼント配送管理",
+          columns: [
+            { pk: "*", name: "presents_id",  nullable: "not null", type: "string",   comment: "プレゼントID" },
+            { pk: "",  name: "location_id",  nullable: "not null", type: "string",   comment: "配送先ID" },
+            { pk: "",  name: "recipient_id", nullable: "not null", type: "string",   comment: "受取人ID" },
+            { pk: "",  name: "updated_at",   nullable: "",         type: "datetime", comment: "更新日時" }
+          ]
+        },
+        t_delivery_logs: {
+          comment: "配送エラーログ",
+          columns: [
+            { pk: "*", name: "log_id",      nullable: "not null", type: "number",   comment: "ログID" },
+            { pk: "",  name: "location_id", nullable: "not null", type: "string",   comment: "配送先ID" },
+            { pk: "",  name: "seq",         nullable: "not null", type: "number",   comment: "連番" },
+            { pk: "",  name: "cipher_text", nullable: "not null", type: "string",   comment: "暗号テキスト" },
+            { pk: "",  name: "logged_at",   nullable: "",         type: "datetime", comment: "記録日時" }
+          ]
+        },
+        m_decode_lv1: {
+          comment: "復号辞書Lv1",
+          columns: [
+            { pk: "*", name: "code",         nullable: "not null", type: "string", comment: "暗号コード" },
+            { pk: "",  name: "decoded_text", nullable: "not null", type: "string", comment: "復号文字列" }
+          ]
+        },
+        sys_tables: {
+          comment: "システムテーブル一覧",
+          columns: [
+            { pk: "*", name: "table_name",  nullable: "not null", type: "string", comment: "テーブル名" },
+            { pk: "",  name: "auth_level",  nullable: "not null", type: "string", comment: "必要権限レベル" },
+            { pk: "",  name: "description", nullable: "",         type: "string", comment: "説明" }
+          ]
+        },
+        t_access_logs: {
+          comment: "不正アクセス履歴",
+          columns: [
+            { pk: "*", name: "log_id",      nullable: "not null", type: "number",   comment: "ログID" },
+            { pk: "",  name: "user_id",     nullable: "not null", type: "string",   comment: "ユーザーID" },
+            { pk: "",  name: "seq",         nullable: "not null", type: "number",   comment: "連番" },
+            { pk: "",  name: "action_code", nullable: "not null", type: "string",   comment: "操作コード" },
+            { pk: "",  name: "accessed_at", nullable: "",         type: "datetime", comment: "アクセス日時" }
+          ]
+        },
+        m_decode_lv2: {
+          comment: "復号辞書Lv2",
+          columns: [
+            { pk: "*", name: "code",         nullable: "not null", type: "string", comment: "暗号コード" },
+            { pk: "",  name: "decoded_text", nullable: "not null", type: "string", comment: "復号文字列" }
+          ]
+        }
       },
       decodeTables: {
         m_decode_lv1: decodeLv1,

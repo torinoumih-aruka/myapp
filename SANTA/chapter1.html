@@ -87,6 +87,7 @@
               <th>Column Name</th>
               <th>Nullable</th>
               <th>Type</th>
+			  <th>Comments</th>
             </tr>
           </thead>
           <tbody id="modalSchemaBody"></tbody>
@@ -100,12 +101,15 @@
   <script>
     SantaUI.init({
       tableSchemas: {
-        t_presents: [
-          { pk: "*", name: "presents_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "location_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "recipient_id", nullable: "not null", type: "string" },
-          { pk: "",  name: "updated_at", nullable: "", type: "datetime" }
-        ]
+        t_presents: {
+          comment: "プレゼント配送管理",
+          columns: [
+            { pk: "*", name: "presents_id",  nullable: "not null", type: "string",   comment: "プレゼントID" },
+            { pk: "",  name: "location_id",  nullable: "not null", type: "string",   comment: "配送先ID" },
+            { pk: "",  name: "recipient_id", nullable: "not null", type: "string",   comment: "受取人ID" },
+            { pk: "",  name: "updated_at",   nullable: "",         type: "datetime", comment: "更新日時" }
+          ]
+        }
       },
       db: {
         t_presents: [
