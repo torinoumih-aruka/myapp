@@ -9,16 +9,25 @@ window.SantaUI = (function () {
   const MAX_HISTORY_COUNT = 10;
 
   let selectedHistoryIndex = -1;
+  let scrollRevealTicking = false;
+  let scrollRevealInitialized = false;
 
   let currentConfig = {
+    chapter: null,
+    enableSqlConsole: false,
+    sqlPlaceholder: "例: SELECT * FROM t_presents",
+    revealDuration: null,       // 例: 1.4 または "1.4s"（未指定時はCSSの --reveal-duration を使用）
+    revealTriggerRatio: 0.82,   // 画面上部から何%の位置に入ったらフェードイン開始するか
     tableSchemas: {},
+    visibleTables: null,
     db: {},
     decodeTables: {},
     dbaDecodeTables: {},
     answer: "",
     answerCaseSensitive: false,
     answerErrorMsg: "ERROR: 回答が一致しません。実行結果をもう一度確認してください。",
-    onClear: null
+    onClear: null,
+    steps: null
   };
 
   /* =========================================
@@ -74,6 +83,7 @@ window.SantaUI = (function () {
     event.stopPropagation();
     const dropdown = document.getElementById(dropdownId);
     const menuItem = document.getElementById(menuId);
+    if (!dropdown || !menuItem) return;
     const isOpen = dropdown.classList.contains("show");
     closeAllMenus();
     if (!isOpen) {
@@ -82,14 +92,29 @@ window.SantaUI = (function () {
     }
   }
 
+  function renderTableDropdown() {
+    const dropdown = document.getElementById("dropdownTables");
+    if (!dropdown || !Array.isArray(currentConfig.visibleTables)) return;
+
+    dropdown.innerHTML = "";
+    currentConfig.visibleTables.forEach(tableName => {
+      const item = document.createElement("div");
+      item.className = "dropdown-item";
+      item.textContent = tableName;
+      item.onclick = function (event) {
+        openTableModal(tableName, event);
+      };
+      dropdown.appendChild(item);
+    });
+  }
+
   function openTableModal(tableName, event) {
-    event.stopPropagation();
+    if (event) event.stopPropagation();
     closeAllMenus();
 
     const schemaDef = currentConfig.tableSchemas[tableName];
     if (!schemaDef) return;
 
-    // { comment, columns } 形式と従来の配列形式の両方に対応
     const tableComment = Array.isArray(schemaDef) ? "" : (schemaDef.comment || "");
     const columns = Array.isArray(schemaDef) ? schemaDef : (schemaDef.columns || []);
 
@@ -117,7 +142,8 @@ window.SantaUI = (function () {
   }
 
   function closeTableModal() {
-    document.getElementById("tableModal").classList.remove("show");
+    const modal = document.getElementById("tableModal");
+    if (modal) modal.classList.remove("show");
   }
 
   function closeModalOnOverlay(event) {
@@ -162,7 +188,6 @@ window.SantaUI = (function () {
       sql: trimmed
     });
 
-    // 10件を超えたら最も古い履歴（先頭）を削除
     while (history.length > MAX_HISTORY_COUNT) {
       history.shift();
     }
@@ -175,7 +200,6 @@ window.SantaUI = (function () {
   }
 
   function setupQueryHistoryUI() {
-    // メニューバーに "Query History" を追加
     const menubar = document.querySelector(".menubar");
     if (menubar && !document.getElementById("menuHistory")) {
       const historyMenu = document.createElement("div");
@@ -186,7 +210,6 @@ window.SantaUI = (function () {
       menubar.appendChild(historyMenu);
     }
 
-    // 履歴モーダルDOMを生成
     if (!document.getElementById("historyModal")) {
       const modal = document.createElement("div");
       modal.id = "historyModal";
@@ -227,7 +250,6 @@ window.SantaUI = (function () {
       return;
     }
 
-    // 新しい履歴を上に表示
     const reversed = history.slice().reverse();
     reversed.forEach((entry, idx) => {
       const item = document.createElement("div");
@@ -268,16 +290,119 @@ window.SantaUI = (function () {
     const target = reversed[selectedHistoryIndex];
     if (!target) return;
 
+    openSqlConsole();
+
     const textarea = document.getElementById("sqlInput");
     if (textarea) {
-      textarea.value = textarea.value + "\n" + target.sql;
+      textarea.value = textarea.value.trim()
+        ? textarea.value + "\n" + target.sql
+        : target.sql;
       textarea.focus();
     }
     closeHistoryModal();
   }
 
   /* =========================================
-     4. SQL実行＆グリッド描画
+     4. 開閉式SQLコンソール（案B）
+     ========================================= */
+  function setupSqlConsoleUI() {
+    if (!currentConfig.enableSqlConsole) return;
+
+    document.body.classList.add("has-sql-console");
+
+    if (!document.getElementById("sqlDockBar")) {
+      const dock = document.createElement("div");
+      dock.id = "sqlDockBar";
+      dock.className = "sql-dock-bar";
+      dock.innerHTML = `
+        <div class="sql-dock-inner">
+          <button type="button" id="sqlDockToggleBtn" class="win98-btn sql-dock-toggle-btn" onclick="SantaUI.toggleSqlConsole()">
+            <span>[&gt;_] SQL端末を開く</span>
+          </button>
+          <span id="sqlDockStatus" class="sql-dock-status">SQL: READY</span>
+        </div>
+      `;
+      document.body.appendChild(dock);
+    }
+
+    if (!document.getElementById("sqlDrawer")) {
+      const drawer = document.createElement("section");
+      drawer.id = "sqlDrawer";
+      drawer.className = "sql-drawer";
+      drawer.setAttribute("aria-label", "SQL実行端末");
+      drawer.innerHTML = `
+        <div class="sql-drawer-window">
+          <div class="sql-drawer-titlebar">
+            <span>SQL Terminal - S.A.N.T.A. Query Executor</span>
+            <button type="button" class="win95-close-btn" title="閉じる" onclick="SantaUI.closeSqlConsole()">▼</button>
+          </div>
+          <div class="sql-drawer-body">
+            <textarea id="sqlInput" class="win98-textarea" placeholder="${escapeHtml(currentConfig.sqlPlaceholder || "")}"></textarea>
+            <p id="sqlError" class="error_msg"></p>
+            <div class="sql-drawer-actions">
+              <button type="button" class="win98-btn" onclick="SantaUI.executeSQL()">SQL実行</button>
+              <button type="button" class="win98-btn" onclick="SantaUI.clearSqlInput()">クリア</button>
+              <button type="button" class="win98-btn" onclick="SantaUI.openHistoryModal(event)">履歴</button>
+              <button type="button" class="win98-btn" onclick="SantaUI.closeSqlConsole()">閉じる</button>
+            </div>
+            <div id="resultArea" class="result-wrapper"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(drawer);
+    } else {
+      const textarea = document.getElementById("sqlInput");
+      if (textarea && currentConfig.sqlPlaceholder) {
+        textarea.placeholder = currentConfig.sqlPlaceholder;
+      }
+    }
+  }
+
+  function setSqlDockStatus(text) {
+    const statusEl = document.getElementById("sqlDockStatus");
+    if (statusEl) statusEl.textContent = text;
+  }
+
+  function openSqlConsole() {
+    const drawer = document.getElementById("sqlDrawer");
+    if (!drawer) return;
+    drawer.classList.add("open");
+    const btn = document.getElementById("sqlDockToggleBtn");
+    if (btn) btn.innerHTML = "<span>[&gt;_] SQL端末を閉じる</span>";
+  }
+
+  function closeSqlConsole() {
+    const drawer = document.getElementById("sqlDrawer");
+    if (!drawer) return;
+    drawer.classList.remove("open");
+    const btn = document.getElementById("sqlDockToggleBtn");
+    if (btn) btn.innerHTML = "<span>[&gt;_] SQL端末を開く</span>";
+  }
+
+  function toggleSqlConsole() {
+    const drawer = document.getElementById("sqlDrawer");
+    if (!drawer) return;
+    if (drawer.classList.contains("open")) {
+      closeSqlConsole();
+    } else {
+      openSqlConsole();
+      const textarea = document.getElementById("sqlInput");
+      if (textarea) textarea.focus();
+    }
+  }
+
+  function clearSqlInput() {
+    const textarea = document.getElementById("sqlInput");
+    const errorEl = document.getElementById("sqlError");
+    if (textarea) {
+      textarea.value = "";
+      textarea.focus();
+    }
+    if (errorEl) errorEl.textContent = "";
+  }
+
+  /* =========================================
+     5. SQL実行＆グリッド描画
      ========================================= */
   function escapeHtml(val) {
     return String(val)
@@ -290,6 +415,7 @@ window.SantaUI = (function () {
 
   function renderResultTable(columns, rows) {
     const resultArea = document.getElementById("resultArea");
+    if (!resultArea) return;
 
     if (rows.length === 0) {
       resultArea.innerHTML = `<div class="row-count">0 rows returned.</div>`;
@@ -316,10 +442,12 @@ window.SantaUI = (function () {
   }
 
   function executeSQL() {
-    const rawInput = document.getElementById("sqlInput").value;
+    const inputEl = document.getElementById("sqlInput");
     const errorEl = document.getElementById("sqlError");
     const resultArea = document.getElementById("resultArea");
+    if (!inputEl || !errorEl || !resultArea) return;
 
+    const rawInput = inputEl.value;
     errorEl.textContent = "";
     resultArea.innerHTML = "";
 
@@ -331,22 +459,126 @@ window.SantaUI = (function () {
     );
     if (!res.ok) {
       errorEl.textContent = res.error;
+      setSqlDockStatus("SQL: ERROR");
       return;
     }
 
-    // エラーとならなかったSQLのみ履歴へ登録
     saveQueryHistory(rawInput);
     renderResultTable(res.columns, res.rows);
+    setSqlDockStatus(`SQL: ${res.rows.length} row(s)`);
   }
 
   /* =========================================
-     5. 回答チェック
+     6. スクロール連動フェードイン演出
+        （未表示状態から設定時間をかけてゆっくり表示し、
+          一度表示された文章は上に戻しても維持）
      ========================================= */
-  function checkAnswer() {
-    const input = document.getElementById("answerInput").value.trim();
-    const errorEl = document.getElementById("answerError");
-    const clearBox = document.getElementById("clearBox");
+  function applyRevealDuration(duration) {
+    if (duration == null || duration === "") return;
+    const cssVal = typeof duration === "number" ? `${duration}s` : String(duration);
+    document.documentElement.style.setProperty("--reveal-duration", cssVal);
+  }
 
+  function updateScrollReveal(isInitial = false) {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const docHeight = document.documentElement.scrollHeight;
+    const scrollBottom = window.scrollY + vh;
+    const atPageBottom = scrollBottom >= docHeight - 28;
+    const triggerRatio = typeof currentConfig.revealTriggerRatio === "number"
+      ? currentConfig.revealTriggerRatio
+      : 0.82;
+    const triggerY = vh * triggerRatio;
+
+    let initialVisibleCount = 0;
+
+    document.querySelectorAll(".scroll-reveal").forEach(el => {
+      // すでに表示済みならそのまま維持（上に戻しても消えない）
+      if (el.classList.contains("is-visible")) return;
+
+      // 非表示（未アンロックのステップ内など）はスキップ
+      if (el.offsetParent === null) return;
+
+      const rect = el.getBoundingClientRect();
+      const shouldReveal =
+        rect.top <= triggerY ||
+        (atPageBottom && rect.top < vh);
+
+      if (shouldReveal) {
+        if (isInitial) {
+          // ページ表示直後に画面内にある要素は、何もない状態から順番に浮かび上がる
+          el.style.transitionDelay = `${(initialVisibleCount * 0.18).toFixed(2)}s`;
+          initialVisibleCount++;
+        } else {
+          el.style.transitionDelay = "0s";
+        }
+        el.classList.add("is-visible");
+      }
+    });
+  }
+
+  function scheduleScrollReveal() {
+    if (scrollRevealTicking) return;
+    scrollRevealTicking = true;
+    window.requestAnimationFrame(function () {
+      scrollRevealTicking = false;
+      updateScrollReveal(false);
+    });
+  }
+
+  function setupScrollReveal() {
+    applyRevealDuration(currentConfig.revealDuration);
+    document.body.classList.add("reveal-ready");
+
+    if (!scrollRevealInitialized) {
+      scrollRevealInitialized = true;
+      window.addEventListener("scroll", scheduleScrollReveal, { passive: true });
+      window.addEventListener("resize", scheduleScrollReveal, { passive: true });
+    }
+
+    // 初期状態（opacity: 0）を1フレーム描画させてから初回フェードインを開始
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        updateScrollReveal(true);
+      });
+    });
+  }
+
+  /* =========================================
+     7. 回答チェック（単一回答 / 複数ステップ両対応）
+     ========================================= */
+  function resolveStepConfig(stepId) {
+    if (Array.isArray(currentConfig.steps) && currentConfig.steps.length > 0) {
+      if (stepId) {
+        return currentConfig.steps.find(s => s.id === stepId) || null;
+      }
+      return currentConfig.steps[0];
+    }
+
+    // 従来の単一回答設定への後方互換
+    return {
+      id: "default",
+      inputId: "answerInput",
+      errorId: "answerError",
+      clearId: "clearBox",
+      btnId: null,
+      unlockSectionId: null,
+      answer: currentConfig.answer,
+      caseSensitive: currentConfig.answerCaseSensitive,
+      errorMsg: currentConfig.answerErrorMsg,
+      onClear: currentConfig.onClear
+    };
+  }
+
+  function checkAnswer(stepId) {
+    const step = resolveStepConfig(stepId);
+    if (!step) return;
+
+    const inputEl = document.getElementById(step.inputId || "answerInput");
+    const errorEl = document.getElementById(step.errorId || "answerError");
+    const clearBox = document.getElementById(step.clearId || "clearBox");
+    if (!inputEl || !errorEl || !clearBox) return;
+
+    const input = inputEl.value.trim();
     errorEl.textContent = "";
 
     if (!input) {
@@ -354,35 +586,87 @@ window.SantaUI = (function () {
       return;
     }
 
-    const answers = Array.isArray(currentConfig.answer)
-      ? currentConfig.answer
-      : [currentConfig.answer];
+    const answers = Array.isArray(step.answer) ? step.answer : [step.answer];
+    const caseSensitive = Boolean(step.caseSensitive);
 
     const isCorrect = answers.some(ans => {
-      if (currentConfig.answerCaseSensitive) {
+      if (caseSensitive) {
         return input === String(ans);
       }
       return input.toLowerCase() === String(ans).toLowerCase();
     });
 
-    if (isCorrect) {
-      clearBox.style.display = "block";
-      clearBox.scrollIntoView({ behavior: "smooth" });
-      if (typeof currentConfig.onClear === "function") {
-        currentConfig.onClear();
+    if (!isCorrect) {
+      errorEl.textContent =
+        step.errorMsg ||
+        currentConfig.answerErrorMsg ||
+        "ERROR: 回答が一致しません。実行結果をもう一度確認してください。";
+      return;
+    }
+
+    // 正解時の表示更新
+    closeSqlConsole();
+    clearBox.style.display = "block";
+    inputEl.readOnly = true;
+    inputEl.classList.add("solved");
+
+    if (step.btnId) {
+      const btn = document.getElementById(step.btnId);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "認証完了";
       }
-    } else {
-      errorEl.textContent = currentConfig.answerErrorMsg;
+    }
+
+    // 後続DOMステップの展開（チャプター内進行）
+    if (step.unlockSectionId) {
+      const nextSection = document.getElementById(step.unlockSectionId);
+      if (nextSection) {
+        nextSection.classList.remove("locked");
+        nextSection.classList.add("unlocked");
+        window.requestAnimationFrame(function () {
+          updateScrollReveal(false);
+        });
+      }
+    }
+
+    if (step.nextSqlPlaceholder) {
+      const sqlInput = document.getElementById("sqlInput");
+      if (sqlInput) sqlInput.placeholder = step.nextSqlPlaceholder;
+    }
+
+    clearBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    if (typeof step.onClear === "function") {
+      step.onClear();
     }
   }
 
   /* =========================================
-     6. 初期化
+     8. 初期化
      ========================================= */
   function init(config) {
-    currentConfig = Object.assign({}, currentConfig, config);
+    const userConfig = config || {};
+    let chapterData = {};
+
+    if (userConfig.chapter != null && window.SantaData) {
+      chapterData = window.SantaData.getChapterConfig(userConfig.chapter);
+    }
+
+    const defaultEnableSql = userConfig.chapter != null;
+    currentConfig = Object.assign(
+      {},
+      currentConfig,
+      chapterData,
+      { enableSqlConsole: defaultEnableSql },
+      userConfig
+    );
+
     document.addEventListener("click", closeAllMenus);
+    renderTableDropdown();
     setupQueryHistoryUI();
+    setupSqlConsoleUI();
+    setupScrollReveal();
     startMatrix();
   }
 
@@ -395,7 +679,12 @@ window.SantaUI = (function () {
     openHistoryModal,
     closeHistoryModal,
     pasteSelectedHistory,
+    openSqlConsole,
+    closeSqlConsole,
+    toggleSqlConsole,
+    clearSqlInput,
     executeSQL,
-    checkAnswer
+    checkAnswer,
+    refreshScrollReveal: updateScrollReveal
   };
 })();

@@ -13,14 +13,7 @@
   <nav class="menubar">
     <div class="menu-item" id="menuTables" onclick="SantaUI.toggleMenu('dropdownTables', 'menuTables', event)">
       Table Lists
-      <div class="dropdown" id="dropdownTables">
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_presents', event)">t_presents</div>
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_delivery_logs', event)">t_delivery_logs</div>
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('m_decode_lv1', event)">m_decode_lv1</div>
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('sys_tables', event)">sys_tables</div>
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_access_logs', event)">t_access_logs</div>
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('m_decode_lv2', event)">m_decode_lv2</div>
-      </div>
+      <div class="dropdown" id="dropdownTables"></div>
     </div>
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
@@ -38,28 +31,35 @@
       SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV2] [PHASE: 3/4]
     </div>
 
-    <h1>==SYSTEM AUDIT==</h1>
-    <p class="story_msg">システムテーブル（<span class="highlight">sys_tables</span>）への参照権限を取得した。
-ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。
+    <h1 class="scroll-reveal">==SYSTEM AUDIT==</h1>
+    <div class="story-flow">
+      <p class="story-line scroll-reveal">システムテーブル（<span class="highlight">sys_tables</span>）への参照権限を取得した。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
+      <p class="story-line scroll-reveal">まずは <span class="keyword">sys_tables</span> を調査し、新たに見つかったテーブルから犯人（<span class="keyword">INTRUDER</span>）のアクセス履歴を特定してくれ。</p>
+    </div>
+    <p class="mini_msg scroll-reveal">※各テーブルのカラム定義は画面上部の「Table Lists」から確認できます。</p>
 
-まずは <span class="keyword">sys_tables</span> を調査し、新たに見つかったテーブルから犯人（<span class="keyword">INTRUDER</span>）のアクセス履歴を特定してくれ。</p>
-    <p class="mini_msg">※各テーブルのカラム定義は画面上部の「Table Lists」から確認できます。</p>
+    <h2 class="scroll-reveal">[Chapter.3] 隠されたテーブルと犯人の痕跡を追え</h2>
 
-    <h2>[Chapter.3] 隠されたテーブルと犯人の痕跡を追え</h2>
+    <div class="scroll-reveal">
+      <p class="step_msg">/* step1 画面下部のSQL端末を開き、sys_tables を検索して犯人の行動を解読しよう */</p>
+      <div class="sql-launch-hint">
+        <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
+      </div>
+    </div>
 
-    <p class="step_msg">/* step1 sys_tables を検索し、見つけたテーブルと復号辞書を使って犯人の行動を解読しよう */</p>
-
-    <textarea id="sqlInput" class="win98-textarea" placeholder="例: SELECT * FROM sys_tables"></textarea>
-    <p id="sqlError" class="error_msg"></p>
-    <button type="button" class="win98-btn" onclick="SantaUI.executeSQL()">SQL実行</button>
-
-    <div id="resultArea" class="result-wrapper"></div>
-
-    <div class="answer-box">
+    <div class="answer-box scroll-reveal">
       <p class="step_msg">/* step2 犯人のログを復号し、「再暗号化されたテーブル名」を回答に入力しよう */</p>
       <input type="text" id="answerInput" class="win98-input" placeholder="テーブル名を入力（半角英数字）">
       <p id="answerError" class="error_msg"></p>
-      <button type="button" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
+      <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
         <div>&gt; INTRUDER TRACE COMPLETED.</div>
@@ -87,7 +87,7 @@
               <th>Column Name</th>
               <th>Nullable</th>
               <th>Type</th>
-			  <th>Comments</th>
+              <th>Comments</th>
             </tr>
           </thead>
           <tbody id="modalSchemaBody"></tbody>
@@ -96,117 +96,24 @@
     </div>
   </div>
 
+  <script src="santa_data.js"></script>
   <script src="santa_sql.js"></script>
   <script src="santa_ui.js"></script>
   <script>
-    const decodeLv1 = {
-      "C10": "裏のテーブル一覧",
-      "C20": "sys_tables",
-      "C30": "を調べろ",
-      "D01": "配送完了",
-      "D02": "異常なし",
-      "D03": "ノイズデータ"
-    };
-
-    const decodeLv2 = {
-      "A01": "t_presentsを",
-      "A02": "LV3辞書で",
-      "A03": "再暗号化した",
-      "N01": "定時バックアップ完了",
-      "N02": "ヘルスチェック正常"
-    };
-
     SantaUI.init({
-      tableSchemas: {
-        t_presents: {
-          comment: "プレゼント配送管理",
-          columns: [
-            { pk: "*", name: "presents_id",  nullable: "not null", type: "string",   comment: "プレゼントID" },
-            { pk: "",  name: "location_id",  nullable: "not null", type: "string",   comment: "配送先ID" },
-            { pk: "",  name: "recipient_id", nullable: "not null", type: "string",   comment: "受取人ID" },
-            { pk: "",  name: "updated_at",   nullable: "",         type: "datetime", comment: "更新日時" }
-          ]
-        },
-        t_delivery_logs: {
-          comment: "配送エラーログ",
-          columns: [
-            { pk: "*", name: "log_id",      nullable: "not null", type: "number",   comment: "ログID" },
-            { pk: "",  name: "location_id", nullable: "not null", type: "string",   comment: "配送先ID" },
-            { pk: "",  name: "seq",         nullable: "not null", type: "number",   comment: "連番" },
-            { pk: "",  name: "cipher_text", nullable: "not null", type: "string",   comment: "暗号テキスト" },
-            { pk: "",  name: "logged_at",   nullable: "",         type: "datetime", comment: "記録日時" }
-          ]
-        },
-        m_decode_lv1: {
-          comment: "復号辞書Lv1",
-          columns: [
-            { pk: "*", name: "code",         nullable: "not null", type: "string", comment: "暗号コード" },
-            { pk: "",  name: "decoded_text", nullable: "not null", type: "string", comment: "復号文字列" }
-          ]
-        },
-        sys_tables: {
-          comment: "システムテーブル一覧",
-          columns: [
-            { pk: "*", name: "table_name",  nullable: "not null", type: "string", comment: "テーブル名" },
-            { pk: "",  name: "auth_level",  nullable: "not null", type: "string", comment: "必要権限レベル" },
-            { pk: "",  name: "description", nullable: "",         type: "string", comment: "説明" }
-          ]
-        },
-        t_access_logs: {
-          comment: "不正アクセス履歴",
-          columns: [
-            { pk: "*", name: "log_id",      nullable: "not null", type: "number",   comment: "ログID" },
-            { pk: "",  name: "user_id",     nullable: "not null", type: "string",   comment: "ユーザーID" },
-            { pk: "",  name: "seq",         nullable: "not null", type: "number",   comment: "連番" },
-            { pk: "",  name: "action_code", nullable: "not null", type: "string",   comment: "操作コード" },
-            { pk: "",  name: "accessed_at", nullable: "",         type: "datetime", comment: "アクセス日時" }
-          ]
-        },
-        m_decode_lv2: {
-          comment: "復号辞書Lv2",
-          columns: [
-            { pk: "*", name: "code",         nullable: "not null", type: "string", comment: "暗号コード" },
-            { pk: "",  name: "decoded_text", nullable: "not null", type: "string", comment: "復号文字列" }
-          ]
+      chapter: 3,
+      sqlPlaceholder: "例: SELECT * FROM sys_tables",
+      steps: [
+        {
+          id: "step1",
+          inputId: "answerInput",
+          errorId: "answerError",
+          btnId: "answerBtn",
+          clearId: "clearBox",
+          answer: "t_presents",
+          errorMsg: "ERROR: 回答が一致しません。user_id = 'INTRUDER' のログを m_decode_lv2 で復号してください。"
         }
-      },
-      decodeTables: {
-        m_decode_lv1: decodeLv1,
-        m_decode_lv2: decodeLv2
-      },
-      db: {
-        t_presents: [
-          { presents_id: "PR_A1_01", location_id: "L01_X8", recipient_id: "TARGET_A", updated_at: "2026-12-25 00:01:12" },
-          { presents_id: "PR_B2_02", location_id: "L02_K4", recipient_id: "TARGET_B", updated_at: "2026-12-25 00:01:45" },
-          { presents_id: "PR_X9_03", location_id: "L99_Z7", recipient_id: "YOU",      updated_at: "2026-12-25 00:02:09" }
-        ],
-        t_delivery_logs: [
-          { log_id: 101, location_id: "L99_Z7", seq: 3, cipher_text: "C30", logged_at: "2026-12-25 00:05:01" },
-          { log_id: 102, location_id: "L01_X8", seq: 1, cipher_text: "D01", logged_at: "2026-12-25 00:05:02" },
-          { log_id: 103, location_id: "L99_Z7", seq: 1, cipher_text: "C10", logged_at: "2026-12-25 00:05:03" },
-          { log_id: 104, location_id: "L02_K4", seq: 1, cipher_text: "D02", logged_at: "2026-12-25 00:05:04" },
-          { log_id: 105, location_id: "L99_Z7", seq: 2, cipher_text: "C20", logged_at: "2026-12-25 00:05:05" },
-          { log_id: 106, location_id: "L01_X8", seq: 2, cipher_text: "D03", logged_at: "2026-12-25 00:05:06" }
-        ],
-        m_decode_lv1: Object.entries(decodeLv1).map(([code, decoded_text]) => ({ code, decoded_text })),
-        sys_tables: [
-          { table_name: "t_presents",      auth_level: "LV1", description: "プレゼント配送管理" },
-          { table_name: "t_delivery_logs", auth_level: "LV1", description: "配送エラーログ" },
-          { table_name: "m_decode_lv1",    auth_level: "LV1", description: "復号辞書（レベル1）" },
-          { table_name: "t_access_logs",   auth_level: "LV2", description: "不正アクセス履歴" },
-          { table_name: "m_decode_lv2",    auth_level: "LV2", description: "復号辞書（レベル2）" }
-        ],
-        t_access_logs: [
-          { log_id: 501, user_id: "SYSTEM",   seq: 1, action_code: "N01", accessed_at: "2026-12-25 00:00:01" },
-          { log_id: 502, user_id: "INTRUDER", seq: 2, action_code: "A02", accessed_at: "2026-12-25 00:02:01" },
-          { log_id: 503, user_id: "INTRUDER", seq: 3, action_code: "A03", accessed_at: "2026-12-25 00:02:05" },
-          { log_id: 504, user_id: "SYSTEM",   seq: 2, action_code: "N02", accessed_at: "2026-12-25 00:02:08" },
-          { log_id: 505, user_id: "INTRUDER", seq: 1, action_code: "A01", accessed_at: "2026-12-25 00:02:00" }
-        ],
-        m_decode_lv2: Object.entries(decodeLv2).map(([code, decoded_text]) => ({ code, decoded_text }))
-      },
-      answer: "t_presents",
-      answerErrorMsg: "ERROR: 回答が一致しません。user_id = 'INTRUDER' のログを m_decode_lv2 で復号してください。"
+      ]
     });
   </script>
 </body>

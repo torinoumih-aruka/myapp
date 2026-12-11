@@ -35,7 +35,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 6px;
-  z-index: 1000;
+  z-index: 1600;
   font-family: "MS UI Gothic", sans-serif;
   font-size: 14px;
   color: #000;
@@ -66,7 +66,7 @@ body {
   border-right: 2px solid #404040;
   border-bottom: 2px solid #404040;
   box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
-  z-index: 1001;
+  z-index: 1601;
   color: #000;
 }
 
@@ -412,4 +412,233 @@ h2 {
   margin-top: 0;
   font-size: 13px;
   padding: 6px 14px;
+}
+
+/* =========================================
+   スクロール連動フェードイン＆ストーリー演出
+   ========================================= */
+:root {
+  /* フェードインにかかる時間（ここを変更すると全ページの速度が変わります） */
+  --reveal-duration: 1.4s;
+  --reveal-distance: 18px;
+}
+
+body.has-sql-console {
+  padding-bottom: 180px;
+}
+
+.story-flow {
+  margin: 12px 0 18px;
+}
+
+.story-line {
+  font-size: 14px;
+  color: #d0ffd0;
+  white-space: pre-line;
+  margin: 0 0 30px;
+  line-height: 1.8;
+}
+
+.story-line:last-child {
+  margin-bottom: 12px;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--reveal-duration) ease-out, transform var(--reveal-duration) ease-out;
+}
+
+/* =========================================
+   複数ステップ展開（チャプター内フェーズ）
+   ========================================= */
+.chapter-step.locked {
+  display: none;
+}
+
+.chapter-step.unlocked {
+  display: block;
+}
+
+.step-divider {
+  margin: 34px 0 22px;
+  border: none;
+  border-top: 2px dashed #00aa00;
+}
+
+.scroll-cue {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #00ffff;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  animation: cueBlink 1.5s ease-in-out infinite;
+}
+
+@keyframes cueBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+}
+
+.win98-input.solved {
+  background-color: #9ec09e;
+  color: #003300;
+  font-weight: bold;
+}
+
+.win98-btn:disabled {
+  color: #666666;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.sql-launch-hint {
+  margin: 10px 0 6px;
+}
+
+.sql-inline-btn {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+/* =========================================
+   開閉式SQLコンソール（下部固定ドック＆ドロワー）
+   ========================================= */
+.sql-dock-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.7);
+  padding: 6px 10px;
+  z-index: 1390;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "MS UI Gothic", sans-serif;
+}
+
+.sql-dock-inner {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sql-dock-toggle-btn {
+  margin-top: 0;
+  padding: 6px 14px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sql-dock-status {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 12px;
+  color: #000000;
+  background-color: #dfdfdf;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  padding: 4px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sql-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1400;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transform: translateY(105%);
+  transition: transform 0.26s ease-out;
+}
+
+.sql-drawer.open {
+  transform: translateY(0);
+}
+
+.sql-drawer-window {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 640px;
+  max-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.85);
+}
+
+.sql-drawer-titlebar {
+  background-color: #000080;
+  color: #ffffff;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "MS UI Gothic", sans-serif;
+  font-weight: bold;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.sql-drawer-body {
+  padding: 10px 12px 12px;
+  background-color: #141414;
+  border-top: 2px solid #404040;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sql-drawer-body .win98-textarea {
+  min-height: 76px;
+  max-height: 150px;
+}
+
+.sql-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sql-drawer-actions .win98-btn {
+  margin-top: 0;
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+.sql-drawer-body .result-wrapper {
+  margin-top: 10px;
+  max-height: 26vh;
+  overflow: auto;
 }

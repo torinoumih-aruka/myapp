@@ -13,9 +13,7 @@
   <nav class="menubar">
     <div class="menu-item" id="menuTables" onclick="SantaUI.toggleMenu('dropdownTables', 'menuTables', event)">
       Table Lists
-      <div class="dropdown" id="dropdownTables">
-        <div class="dropdown-item" onclick="SantaUI.openTableModal('t_presents', event)">t_presents</div>
-      </div>
+      <div class="dropdown" id="dropdownTables"></div>
     </div>
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
@@ -33,34 +31,33 @@
       SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV1] [STATUS: ALERT]
     </div>
 
-    <h1>==STORY==</h1>
-    <p class="story_msg">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』に不正アクセスを検知。
-クリスマスプレゼントの配送先データが、何者かによって暗号化されてしまった！
+    <h1 class="scroll-reveal">==STORY==</h1>
+    <div class="story-flow">
+      <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』に不正アクセスを検知。
+クリスマスプレゼントの配送先データが、何者かによって暗号化されてしまった！</p>
+      <p class="story-line scroll-reveal">わたしはシステム保守のエンジニアだ。
+管理者権限がロックされ、残されたのは閲覧専用のゲスト端末のみ。</p>
+      <p class="story-line scroll-reveal">幸い、データは全てデータベース内に保管されている。
+データを辿っていけば、プレゼントの在り処を特定できるはずだ。</p>
+      <p class="story-line scroll-reveal"><span class="keyword">*SQL*</span>を使って、わたしと一緒にデータを復元してくれ。</p>
+    </div>
+    <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、＊＊＊＊に聞いてください）</p>
 
-わたしはシステム保守のエンジニアだ。
-管理者権限がロックされ、残されたのは閲覧専用のゲスト端末のみ。
-幸い、データは全てデータベース内に保管されている。
-データを辿っていけば、プレゼントの在り処を特定できるはずだ。
+    <h2 class="scroll-reveal">[Chapter.1] プレゼントリストを確認せよ</h2>
 
-<span class="keyword">*SQL*</span>を使って、わたしと一緒にデータを復元してくれ。</p>
-    <p class="mini_msg">（SQLの書き方がわからない場合は、＊＊＊＊に聞いてください）</p>
+    <div class="scroll-reveal">
+      <p class="step_msg">/* step1 画面下部の「SQL端末を開く」から、t_presentsテーブルをselectしてみよう */</p>
+      <p class="mini_msg">※画面上部の「Table Lists」からテーブル構造を確認できます。</p>
+      <div class="sql-launch-hint">
+        <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
+      </div>
+    </div>
 
-    <h2>[Chapter.1] プレゼントリストを確認せよ</h2>
-
-    <p class="step_msg">/* step1 t_presentsテーブルをselectしてみよう */</p>
-    <p class="mini_msg">※画面上部の「Table Lists」からテーブル構造を確認できます。</p>
-
-    <textarea id="sqlInput" class="win98-textarea" placeholder="例: SELECT * FROM t_presents"></textarea>
-    <p id="sqlError" class="error_msg"></p>
-    <button type="button" class="win98-btn" onclick="SantaUI.executeSQL()">SQL実行</button>
-
-    <div id="resultArea" class="result-wrapper"></div>
-
-    <div class="answer-box">
+    <div class="answer-box scroll-reveal">
       <p class="step_msg">/* step2 select結果を確認して、"あなた(YOU)"のlocation_idを回答に入力しよう */</p>
       <input type="text" id="answerInput" class="win98-input" placeholder="location_idを入力">
       <p id="answerError" class="error_msg"></p>
-      <button type="button" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
+      <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
         <div>&gt; AUTHENTICATION PASSED.</div>
@@ -87,7 +84,7 @@
               <th>Column Name</th>
               <th>Nullable</th>
               <th>Type</th>
-			  <th>Comments</th>
+              <th>Comments</th>
             </tr>
           </thead>
           <tbody id="modalSchemaBody"></tbody>
@@ -96,30 +93,24 @@
     </div>
   </div>
 
+  <script src="santa_data.js"></script>
   <script src="santa_sql.js"></script>
   <script src="santa_ui.js"></script>
   <script>
     SantaUI.init({
-      tableSchemas: {
-        t_presents: {
-          comment: "プレゼント配送管理",
-          columns: [
-            { pk: "*", name: "presents_id",  nullable: "not null", type: "string",   comment: "プレゼントID" },
-            { pk: "",  name: "location_id",  nullable: "not null", type: "string",   comment: "配送先ID" },
-            { pk: "",  name: "recipient_id", nullable: "not null", type: "string",   comment: "受取人ID" },
-            { pk: "",  name: "updated_at",   nullable: "",         type: "datetime", comment: "更新日時" }
-          ]
+      chapter: 1,
+      sqlPlaceholder: "例: SELECT * FROM t_presents",
+      steps: [
+        {
+          id: "step1",
+          inputId: "answerInput",
+          errorId: "answerError",
+          btnId: "answerBtn",
+          clearId: "clearBox",
+          answer: "L99_Z7",
+          errorMsg: "ERROR: 回答が一致しません。recipient_id が 'YOU' のレコードを確認してください。"
         }
-      },
-      db: {
-        t_presents: [
-          { presents_id: "PR_A1_01", location_id: "L01_X8", recipient_id: "TARGET_A", updated_at: "2026-12-25 00:01:12" },
-          { presents_id: "PR_B2_02", location_id: "L02_K4", recipient_id: "TARGET_B", updated_at: "2026-12-25 00:01:45" },
-          { presents_id: "PR_X9_03", location_id: "L99_Z7", recipient_id: "YOU",      updated_at: "2026-12-25 00:02:09" }
-        ]
-      },
-      answer: "L99_Z7",
-      answerErrorMsg: "ERROR: 回答が一致しません。recipient_id が 'YOU' のレコードを確認してください。"
+      ]
     });
   </script>
 </body>
