@@ -52,11 +52,13 @@
       SYS://S.A.N.T.A._NETWORK [AUTH: REQUIRED] [STATUS: LOCKED]
     </div>
 
-    <h1>==SYSTEM LOGIN==</h1>
-    <p class="story_msg">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。
-パスワードは半角数字12桁で入力してください</p>
+    <h1 class="scroll-reveal">==SYSTEM LOGIN==</h1>
+    <div class="story-flow">
+      <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。</p>
+      <p class="story-line scroll-reveal">パスワードは半角数字12桁で入力してください。</p>
+    </div>
 
-    <form id="loginForm" onsubmit="handleLogin(event)">
+    <form id="loginForm" class="scroll-reveal" onsubmit="handleLogin(event)">
       <div class="login-field">
         <label class="login-label" for="loginId">LOGIN ID</label>
         <input
@@ -90,8 +92,8 @@
 
   <script src="santa_ui.js"></script>
   <script>
-    // マトリックス背景のみ初期化
-    SantaUI.init({});
+    // マトリックス背景とスクロール演出のみ初期化（ログイン画面ではSQL端末なし）
+    SantaUI.init({ enableSqlConsole: false });
 
     const CORRECT_PASSWORD = "902777206806";
 

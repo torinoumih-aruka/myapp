@@ -172,7 +172,7 @@ window.SantaSQL = (function () {
    */
   function execute(rawInput, db, decodeTables = {}, dbaDecodeTables = {}) {
     const normalized = String(rawInput || "")
-      .replace(/ /g, " ")
+      .replace(/\u3000/g, " ")
       .replace(/\s+/g, " ")
       .trim()
       .replace(/;+$/, "")
