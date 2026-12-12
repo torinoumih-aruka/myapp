@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>S.A.N.T.A. System - Chapter 4 (FINAL)</title>
   <link rel="stylesheet" href="santa_style.css">
+  <style>
+    .sql-sample {
+      background-color: #000000;
+      border: 1px solid #00aa00;
+      color: #00ff00;
+      padding: 10px 12px;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 8px 0 18px;
+      white-space: pre;
+    }
+  </style>
 </head>
 <body>
 
@@ -18,55 +32,65 @@
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
       <div class="dropdown" id="dropdownPages">
-        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1</div>
-        <div class="dropdown-item" onclick="location.href='chapter2.html'">Chapter 2</div>
-        <div class="dropdown-item" onclick="location.href='chapter3.html'">Chapter 3</div>
-        <div class="dropdown-item" onclick="location.href='chapter4.html'">Chapter 4 (Current)</div>
+        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777206806'">Chapter 1</div>
+        <div class="dropdown-item" onclick="location.href='chapter2.html?key=th'">Chapter 2</div>
+        <div class="dropdown-item" onclick="location.href='chapter3.html?key=%E3%83%97%E3%83%A9%E3%83%B3%E3%82%B5%E3%83%BC'">Chapter 3</div>
+        <div class="dropdown-item" onclick="location.href='chapter4.html?key=%E3%83%80%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC'">Chapter 4 (Current)</div>
       </div>
     </div>
   </nav>
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [AUTH: PARTIAL_DBA] [PHASE: 4/4 FINAL]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV3 MAX] [PHASE: 4/4 FINAL]
     </div>
 
-    <h1 class="scroll-reveal">==FINAL DECRYPTION==</h1>
+    <h1 class="scroll-reveal">==CHAPTER 4 : FINAL CLUE==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal"><span class="highlight">dba(Data Base Administrator)権限を一部にだけ付与することに成功した。</span>
-<span class="keyword">decode</span>関数の先頭に"<span class="keyword">dba_</span>"と付け加えることで、アクセスできなかったテーブルにもアクセスできるようになるはずだ。</p>
-      <p class="story-line scroll-reveal">いよいよ最終局面だ。
-第1章で見た <span class="highlight">t_presents</span> には、最初から真の隠し場所が埋め込まれていた。</p>
-      <p class="story-line scroll-reveal">エンジニアとしての解析の結果、暗号の仕組みが判明した。
-1. 隠し辞書の名前は、これまでの辞書（<span class="keyword">m_decode_lv1</span>, <span class="keyword">m_decode_lv2</span>）の命名規則から推理し、<span class="keyword">DBA_DECODE()</span> で指定すれば復号できるはずだ。</p>
-      <p class="story-line scroll-reveal">2. <span class="highlight">t_presents</span> の全レコードにおいて、<span class="keyword">location_id</span> の「右から2文字」に暗号コードが隠されている。</p>
-      <p class="story-line scroll-reveal">3. さらに、復号した文字列の先頭にはノイズ（4文字）が付与されているため、必要な「右から2文字」だけを切り出す必要がある。</p>
-      <p class="story-line scroll-reveal"><span class="keyword">LEFT()</span>・<span class="keyword">RIGHT()</span>・<span class="keyword">DBA_DECODE()</span> を入れ子（ネスト）にして実行し、プレゼントの在り処を暴いてくれ！</p>
+      <p class="story-line scroll-reveal">レインディア「アクセスログを詳しく分析したところ、ダッシャー（<span class="keyword">BJ1U49</span>）は<span class="highlight">午前0時の0秒ぴったり</span>の操作ログをいくつも残していることがわかりました。」</p>
+      <p class="story-line scroll-reveal">「偶然とは思えません。ダッシャーが意図的にその時刻を狙ってログを出力し、何かメッセージを隠しているように見えます。」</p>
+      <p class="story-line scroll-reveal">「まずは次のSQLで、ダッシャーが残した不自然なアクセス日時を抽出してみましょう。」</p>
     </div>
-    <p class="mini_msg scroll-reveal">※関数ネスト例：RIGHT(DBA_DECODE(RIGHT(カラム名, 2), '辞書名'), 2)</p>
 
-    <h2 class="scroll-reveal">[Chapter.4] 真の隠し場所を特定せよ</h2>
+    <pre class="sql-sample scroll-reveal">select
+  accessed_at
+from t_access_logs
+where
+  user_id = 'BJ1U49'
+  and accessed_at like '%00:%'
+  and accessed_at like '%:00'
+  and target_id = '0626'
+order by accessed_at asc</pre>
+
+    <div class="story-flow">
+      <p class="story-line scroll-reveal">「さらに、<span class="highlight">t_presents</span> に対しても権限レベルを引き上げたので、これまで見えていなかったデータが増えているはずです。」</p>
+      <p class="story-line scroll-reveal">「ダッシャーは『日時』に強いこだわりがあるようです。<span class="highlight">t_access_logs</span>（分の部分：<span class="keyword">left(right(accessed_at, 5), 2)</span>）と、<span class="highlight">t_presents</span>（<span class="keyword">order by updated_at asc</span>）の2つのテーブルから、それぞれ2つずつキーワードを探し出し、プレゼントの在り処を特定しましょう！」</p>
+    </div>
+
+    <h2 class="scroll-reveal">[Chapter.4] 4つのキーワードから隠し場所を特定せよ</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* step1 画面下部のSQL端末を開き、t_presents を隠し辞書と関数ネストで復号して presents_id の末尾2桁順に並べよう */</p>
+      <p class="step_msg">/* step1 2つのテーブル（t_access_logs / t_presents）をSQLで調査しよう */</p>
+      <p class="mini_msg">※ヒント1: t_access_logs は left(right(accessed_at, 5), 2) で「分」だけを取り出せます。</p>
+      <p class="mini_msg">※ヒント2: t_presents は recipient_id = '0626' を updated_at の昇順で並べてみましょう。</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 導き出された「プレゼントの隠し場所」を回答に入力しよう */</p>
-      <input type="text" id="answerInput" class="win98-input" placeholder="隠し場所を入力">
+      <p class="step_msg">/* step2 4つのキーワードから特定したプレゼントの隠し場所を入力しよう */</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="プレゼントの隠し場所を入力">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">最終回答を送信</button>
 
       <div id="clearBox" class="success_msg">
         <div>&gt; SYSTEM RESTORED. ALL MISSIONS COMPLETED!</div>
         <div style="margin-top: 8px; color: #00ffff; font-weight: bold;">
-          おめでとう！すべての暗号が解読された。
+          おめでとうございます！犯人の特定と、プレゼントの隠し場所の解読が完了しました。
         </div>
         <div style="margin-top: 6px;">
-          さあ、今すぐ現実世界の『テレビのうら』を確認してくれ。<br>
+          さあ、今すぐ現実世界でプレゼントを探しに行きましょう！<br>
           メリークリスマス！
         </div>
       </div>
@@ -102,7 +126,8 @@
   <script>
     SantaUI.init({
       chapter: 4,
-      sqlPlaceholder: "例: SELECT RIGHT(DBA_DECODE(RIGHT(location_id, 2), '???'), 2) FROM t_presents ORDER BY ...",
+      requiredKey: "ダッシャー",
+      sqlPlaceholder: "例: select left(right(accessed_at, 5), 2) as mm from t_access_logs where user_id = 'BJ1U49' and accessed_at like '%00:%' and accessed_at like '%:00' and target_id = '0626' order by accessed_at asc",
       steps: [
         {
           id: "step1",
@@ -110,8 +135,16 @@
           errorId: "answerError",
           btnId: "answerBtn",
           clearId: "clearBox",
-          answer: ["テレビのうら", "テレビの裏", "てれびのうら", "てれびの裏"],
-          errorMsg: "ERROR: 回答が一致しません。DBA_DECODE関数と隠し辞書名、関数のネストを確認してください。"
+          // ※最終回答の正解文字列は、実際の隠し場所の表現に合わせて自由に調整してください
+          answer: [
+            "テトの部屋の青い箱",
+            "てとのへやのあおいハコ",
+            "てとのへやのあおいはこ",
+            "青い箱",
+            "アオイハコ",
+            "あおいはこ"
+          ],
+          errorMsg: "ERROR: 回答が一致しません。2つのテーブルから導き出される4つのキーワードを確認してください。"
         }
       ]
     });

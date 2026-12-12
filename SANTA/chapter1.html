@@ -18,7 +18,7 @@
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
       <div class="dropdown" id="dropdownPages">
-        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1 (Current)</div>
+        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777206806'">Chapter 1 (Current)</div>
         <div class="dropdown-item disabled">Chapter 2 [LOCKED]</div>
         <div class="dropdown-item disabled">Chapter 3 [LOCKED]</div>
         <div class="dropdown-item disabled">Chapter 4 [LOCKED]</div>
@@ -28,43 +28,41 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV1] [STATUS: ALERT]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV1] [NET: ISOLATED]
     </div>
 
-    <h1 class="scroll-reveal">==STORY==</h1>
+    <h1 class="scroll-reveal">==CHAPTER 1 : SYSTEM BRIEFING==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』に不正アクセスを検知。
-クリスマスプレゼントの配送先データが、何者かによって暗号化されてしまった！</p>
-      <p class="story-line scroll-reveal">わたしはシステム保守のエンジニアだ。
-管理者権限がロックされ、残されたのは閲覧専用のゲスト端末のみ。</p>
-      <p class="story-line scroll-reveal">幸い、データは全てデータベース内に保管されている。
-データを辿っていけば、プレゼントの在り処を特定できるはずだ。</p>
-      <p class="story-line scroll-reveal"><span class="keyword">*SQL*</span>を使って、わたしと一緒にデータを復元してくれ。</p>
+      <p class="story-line scroll-reveal">ログインを確認しました。ようこそ、自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へ。</p>
+      <p class="story-line scroll-reveal">わたしは操作補助AIの<span class="highlight">レインディア</span>です。現在はログインID『<span class="keyword">AJ1U48</span>（ルドルフ）』として接続しています。</p>
+      <p class="story-line scroll-reveal">今回の調査で私たちが達成すべき目的は2つあります。<br>① データを改ざんした犯人を特定すること。<br>② あなた（受取人ID：<span class="keyword">0626</span>）宛てのプレゼントの隠し場所を特定すること。</p>
+      <p class="story-line scroll-reveal">システム内のデータはデータベースに保存されており、<span class="keyword">SQL</span>という命令文を使って検索・確認することができます。</p>
+      <p class="story-line scroll-reveal">なお、このシステムには「アクセス権限レベル」が存在します。現在は権限レベルが低いため、閲覧できるテーブルやレコードには制限がかかっていますが、調査の進展に合わせて権限を引き上げていきましょう。</p>
     </div>
-    <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、＊＊＊＊に聞いてください）</p>
+    <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、haruka様に質問してください）</p>
 
-    <h2 class="scroll-reveal">[Chapter.1] プレゼントリストを確認せよ</h2>
+    <h2 class="scroll-reveal">[Chapter.1] プレゼント配送データを確認せよ</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* step1 画面下部の「SQL端末を開く」から、t_presentsテーブルをselectしてみよう */</p>
-      <p class="mini_msg">※画面上部の「Table Lists」からテーブル構造を確認できます。</p>
+      <p class="step_msg">/* step1 画面下部の「SQL端末を開く」から、select * from t_presents を実行してみよう */</p>
+      <p class="mini_msg">※画面上部の「Table Lists」からテーブル定義（t_presents / m_users）を確認できます。</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 select結果を確認して、"あなた(YOU)"のlocation_idを回答に入力しよう */</p>
+      <p class="step_msg">/* step2 結果から、recipient_id = '0626' の location_id を回答に入力しよう */</p>
       <input type="text" id="answerInput" class="win98-input" placeholder="location_idを入力">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
-        <div>&gt; AUTHENTICATION PASSED.</div>
-        <div>なるほど…君の配送先IDは暗号化されているようだな。</div>
-        <div>配送ログと復号辞書へのアクセス権限を開放した。次のフェーズへ進んでくれ。</div>
+        <div>&gt; RECORD CONFIRMED : location_id = "th"</div>
+        <div>確認ありがとうございます。ですが…その配送先ID『th』には見覚えがありません。</div>
+        <div>アクセスログの調査権限を開放しました。次のチャプターへ進みましょう。</div>
         <div style="margin-top: 12px;">
-          <a href="chapter2.html" class="win98-btn">Chapter 2 へ進む &gt;&gt;</a>
+          <a id="nextChapterLink" href="chapter2.html?key=th" class="win98-btn">Chapter 2 へ進む &gt;&gt;</a>
         </div>
       </div>
     </div>
@@ -99,7 +97,8 @@
   <script>
     SantaUI.init({
       chapter: 1,
-      sqlPlaceholder: "例: SELECT * FROM t_presents",
+      requiredKey: "902777206806",
+      sqlPlaceholder: "例: select * from t_presents",
       steps: [
         {
           id: "step1",
@@ -107,8 +106,10 @@
           errorId: "answerError",
           btnId: "answerBtn",
           clearId: "clearBox",
-          answer: "L99_Z7",
-          errorMsg: "ERROR: 回答が一致しません。recipient_id が 'YOU' のレコードを確認してください。"
+          nextLinkId: "nextChapterLink",
+          nextPageUrl: "chapter2.html",
+          answer: "th",
+          errorMsg: "ERROR: 回答が一致しません。t_presents で recipient_id = '0626' の location_id を確認してください。"
         }
       ]
     });

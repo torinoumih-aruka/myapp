@@ -39,6 +39,38 @@
       color: #333333;
       cursor: not-allowed;
     }
+
+    .login-panel {
+      margin-top: 28px;
+      padding: 16px;
+      background-color: rgba(10, 16, 10, 0.92);
+      border: 2px solid #00aa00;
+      box-shadow: 0 0 12px rgba(0, 170, 0, 0.25);
+    }
+
+    .login-panel-header {
+      font-size: 12px;
+      color: #00ffff;
+      border-bottom: 1px dashed #00aa00;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .login-panel-title {
+      font-size: 18px;
+      color: #ffffff;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0 0 12px;
+    }
+
+    .login-panel .story-flow {
+      margin: 0 0 16px;
+    }
+
+    .login-panel .story-line {
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -52,42 +84,61 @@
       SYS://S.A.N.T.A._NETWORK [AUTH: REQUIRED] [STATUS: LOCKED]
     </div>
 
-    <h1 class="scroll-reveal">==SYSTEM LOGIN==</h1>
+    <h1 class="scroll-reveal">==STORY==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。</p>
-      <p class="story-line scroll-reveal">パスワードは半角数字12桁で入力してください。</p>
+      <p class="story-line scroll-reveal">「おかしい・・・」</p>
+      <p class="story-line scroll-reveal">クリスマスはとうに過ぎたというのに、うちにはついにプレゼントが来なかった。</p>
+      <p class="story-line scroll-reveal">世知辛い世の中になったものだと愁いに沈んでいたところ、あなたのスマホに見知らぬ一通の通知が届いた。</p>
+
+      <p class="story-line scroll-reveal">『はじめまして。わたしは<span class="highlight">レインディア</span>。<br>プレゼントの自動配送システム「<span class="highlight">S.A.N.T.A.</span>」が何者かの手によって暗号化されてしまい、あなた宛てのクリスマスプレゼントが枕元以外に配送されてしまったようです。<br>本来であれば、弊社の技術スタッフ・・・<br>あなたの近くには<span class="keyword">SQL</span>に詳しい方がいると伺っています。その方と協力しあって、解析をお願いします。<br>ここから「<span class="highlight">S.A.N.T.A.</span>」にログインすることができます。<br>どうかよろしくお願いします。』</p>
     </div>
 
-    <form id="loginForm" class="scroll-reveal" onsubmit="handleLogin(event)">
-      <div class="login-field">
-        <label class="login-label" for="loginId">LOGIN ID</label>
-        <input
-          type="text"
-          id="loginId"
-          class="win98-input"
-          value="AJ1U48"
-          readonly
-        >
+    <div class="story-flow">
+      <p class="story-line scroll-reveal">SQL？なんのことだろう？<br>そう思いつつ、送られてきたリンクを開いてログイン画面を表示させた</p>
+    </div>
+
+    <div class="login-panel scroll-reveal">
+      <div class="login-panel-header">
+        LOGIN://S.A.N.T.A._AUTH [AUTH: REQUIRED] [STATUS: LOCKED]
+      </div>
+      <div class="login-panel-title">==SYSTEM LOGIN==</div>
+
+      <div class="story-flow">
+        <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。</p>
+        <p class="story-line scroll-reveal">パスワードは半角数字12桁で入力してください。</p>
       </div>
 
-      <div class="login-field">
-        <label class="login-label" for="loginPassword">PASSWORD</label>
-        <div class="password-row">
-          <span class="password-prefix">4_</span>
+      <form id="loginForm" class="scroll-reveal" onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label class="login-label" for="loginId">LOGIN ID</label>
           <input
             type="text"
-            id="loginPassword"
+            id="loginId"
             class="win98-input"
-            inputmode="numeric"
-            maxlength="12"
-            autocomplete="off"
-            placeholder="半角数字12桁"
+            value="AJ1U48"
+            readonly
           >
         </div>
-      </div>
 
-      <button type="submit" class="win98-btn">ログイン</button>
-    </form>
+        <div class="login-field">
+          <label class="login-label" for="loginPassword">PASSWORD</label>
+          <div class="password-row">
+            <span class="password-prefix">4_</span>
+            <input
+              type="text"
+              id="loginPassword"
+              class="win98-input"
+              inputmode="numeric"
+              maxlength="12"
+              autocomplete="off"
+              placeholder="半角数字12桁"
+            >
+          </div>
+        </div>
+
+        <button type="submit" class="win98-btn">ログイン</button>
+      </form>
+    </div>
   </main>
 
   <script src="santa_ui.js"></script>
@@ -102,7 +153,7 @@
       const input = document.getElementById("loginPassword").value.trim();
 
       if (input === CORRECT_PASSWORD) {
-        location.href = "chapter1.html";
+        location.href = "chapter1.html?key=" + encodeURIComponent(input);
       } else {
         alert("ログインパスワードが間違っています");
       }
