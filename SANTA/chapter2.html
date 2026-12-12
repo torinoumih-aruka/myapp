@@ -18,8 +18,8 @@
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
       <div class="dropdown" id="dropdownPages">
-        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1</div>
-        <div class="dropdown-item" onclick="location.href='chapter2.html'">Chapter 2 (Current)</div>
+        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777206806'">Chapter 1</div>
+        <div class="dropdown-item" onclick="location.href='chapter2.html?key=th'">Chapter 2 (Current)</div>
         <div class="dropdown-item disabled">Chapter 3 [LOCKED]</div>
         <div class="dropdown-item disabled">Chapter 4 [LOCKED]</div>
       </div>
@@ -28,77 +28,80 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV1] [PHASE: 2/4]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV1] [PHASE: 2/4]
     </div>
 
-    <h1 class="scroll-reveal">==LOG ANALYSIS==</h1>
+    <h1 class="scroll-reveal">==CHAPTER 2 : ACCESS LOG ANALYSIS==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">配送エラーログ（<span class="highlight">t_delivery_logs</span>）と、レベル1復号辞書（<span class="highlight">m_decode_lv1</span>）へのアクセスを確保した。</p>
-      <p class="story-line scroll-reveal">ログには、君の配送先ID『<span class="keyword">L99_Z7</span>』に関する痕跡が残っているはずだ。</p>
-      <p class="story-line scroll-reveal">ただし、他の配送ログも混在しており、データも暗号化されて順番がバラバラになっている。</p>
-      <p class="story-line scroll-reveal"><span class="keyword">WHERE</span> で不要なデータを除き、<span class="keyword">DECODE()</span> で復号し、<span class="keyword">ORDER BY</span> で正しい順序に並び替えてメッセージを復元してくれ。</p>
+      <p class="story-line scroll-reveal">「…やはり、改ざんされていますね。」</p>
+      <p class="story-line scroll-reveal">レインディアの照合結果によると、先ほどの配送先ID『<span class="keyword">th</span>』はシステムに存在しない不正な値だった。データの改ざんによって、プレゼントが誤った場所へ配送されてしまっているようだ。</p>
+      <p class="story-line scroll-reveal">現在、被害拡大を防ぐためシステム全般でネットワーク遮断を講じており、あなたが使用しているログインID（<span class="keyword">AJ1U48</span>）の新たなアクセスログは記録されない状態になっている。</p>
+      <p class="story-line scroll-reveal">まずはアクセスログテーブル（<span class="highlight">t_access_logs</span>）を確認して、誰がデータを改ざんしたのか絞り込んでいこう。</p>
     </div>
-    <p class="mini_msg scroll-reveal">※復号関数の書式：DECODE(カラム名, 'm_decode_lv1')</p>
+    <p class="mini_msg scroll-reveal">※画面上部「Query History」やSQL端末の「履歴」から Chapter 1 のSQLを貼り付けて、テーブル名を t_access_logs に書き換えて実行すると便利です。</p>
 
     <!-- =====================================
-         Phase 1（回答A）
+         Step 1（時期と受取人IDによる絞り込み）
          ===================================== -->
     <section id="phase1Section" class="chapter-step unlocked">
-      <h2 class="scroll-reveal">[Chapter.2 - Part 1] 暗号化された配送ログを復元せよ</h2>
+      <h2 class="scroll-reveal">[Chapter.2 - Step 1] 時期と受取人IDから容疑者を絞り込め</h2>
+
+      <div class="story-flow">
+        <p class="story-line scroll-reveal">レインディア「改ざんが起きたのはここ1か月以内、特に <span class="keyword">2026-12-01</span> のアクセスが怪しいようです。受取人IDはあなたの <span class="keyword">0626</span> で絞り込んでみましょう。」</p>
+      </div>
 
       <div class="scroll-reveal">
-        <p class="step_msg">/* step1 画面下部のSQL端末を開き、t_delivery_logs から location_id = 'L99_Z7' の暗号を復号して seq 順に並べよう */</p>
-        <p class="mini_msg">※まずは SELECT * FROM t_delivery_logs で中身を確認してもOKです。</p>
+        <p class="step_msg">/* step1 accessed_at like '2026-12-01%' and target_id = '0626' で t_access_logs を検索しよう */</p>
+        <p class="mini_msg">※まずは select * from t_access_logs で全体を確認してから絞り込んでもOKです。</p>
         <div class="sql-launch-hint">
           <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
         </div>
       </div>
 
       <div class="answer-box scroll-reveal">
-        <p class="step_msg">/* step2 復元されたメッセージに書かれている「調査すべきテーブル名」（回答A）を入力しよう */</p>
-        <input type="text" id="answerInput1" class="win98-input" placeholder="回答A：テーブル名を入力（半角英数字）">
+        <p class="step_msg">/* step2 ヒットした3名の user_id を昇順に連結して入力しよう（区切り文字なし） */</p>
+        <input type="text" id="answerInput1" class="win98-input" placeholder="例: XX1X00YY1Y00ZZ1Z00">
         <p id="answerError1" class="error_msg"></p>
-        <button type="button" id="answerBtn1" class="win98-btn" onclick="SantaUI.checkAnswer('answerA')">回答Aを送信</button>
+        <button type="button" id="answerBtn1" class="win98-btn" onclick="SantaUI.checkAnswer('step1')">回答を送信</button>
 
         <div id="clearBox1" class="success_msg">
-          <div>&gt; LOG DECRYPTION PART 1 PASSED.</div>
-          <div>なるほど…犯人はメニューに表示されない裏のテーブル『sys_tables』にデータを隠したのか。</div>
-          <div class="scroll-cue">▼ 追加ログを受信しました。下へスクロールして続きを確認してください</div>
+          <div>&gt; SUSPECTS NARROWED DOWN TO 3 USERS.</div>
+          <div>なるほど、この3名（プランサー・ダンナー・コメット）に絞り込めましたね。</div>
+          <div class="scroll-cue">▼ 次の絞り込み手順が解放されました。下へスクロールしてください</div>
         </div>
       </div>
     </section>
 
     <!-- =====================================
-         Phase 2（回答A 正解後に展開される仮実装エリア）
+         Step 2（操作画面による犯人特定）
          ===================================== -->
     <section id="phase2Section" class="chapter-step locked">
       <hr class="step-divider scroll-reveal">
 
-      <h2 class="scroll-reveal">[Chapter.2 - Part 2] 残されたノイズログを確認せよ（仮実装）</h2>
+      <h2 class="scroll-reveal">[Chapter.2 - Step 2] 操作画面から犯人を特定せよ</h2>
 
       <div class="story-flow">
-        <p class="story-line scroll-reveal">…待ってくれ。まだ通信が途切れていない。</p>
-        <p class="story-line scroll-reveal">先ほど確認した <span class="highlight">t_delivery_logs</span> の中には、君以外の配送先ID（<span class="keyword">L01_X8</span>）のログも紛れ込んでいたはずだ。</p>
-        <p class="story-line scroll-reveal">システム権限を昇格する前に、念のため <span class="keyword">location_id = 'L01_X8'</span> の <span class="keyword">seq = 2</span> に記録された暗号も復号して、不審な細工がないか確認しておこう。</p>
+        <p class="story-line scroll-reveal">レインディア「次は、実際にデータを書き換えられる『<span class="highlight">受取人情報変更画面</span>』を操作したユーザで絞り込んでみましょう。」</p>
+        <p class="story-line scroll-reveal">画面名は画面マスタ（<span class="highlight">m_screen</span>）で管理されている。<span class="keyword">DECODE(screen_id, 'm_screen')</span> で画面名に変換するか、あらかじめ <span class="highlight">m_screen</span> を参照して <span class="keyword">screen_id</span> で絞り込めば3名がヒットするはずだ。</p>
+        <p class="story-line scroll-reveal">Step 1 と Step 2 の両方を満たすユーザIDを突き止め、ユーザマスタ（<span class="highlight">m_users</span>）からその名前を特定しよう。</p>
       </div>
-      <p class="mini_msg scroll-reveal">※ここは複数回答・DOM展開の動作確認用「仮実装」パートです。問題や正解は自由に差し替えられます。</p>
 
       <div class="sql-launch-hint scroll-reveal">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
 
       <div class="answer-box scroll-reveal">
-        <p class="step_msg">/* step3 location_id = 'L01_X8' かつ seq = 2 の cipher_text を復号した文字列（回答B）を入力しよう */</p>
-        <input type="text" id="answerInput2" class="win98-input" placeholder="回答B：復号された文字列を入力">
+        <p class="step_msg">/* step3 特定した犯人の名前（カタカナ）を回答に入力しよう */</p>
+        <input type="text" id="answerInput2" class="win98-input" placeholder="犯人の名前を入力（例：ルドルフ）">
         <p id="answerError2" class="error_msg"></p>
-        <button type="button" id="answerBtn2" class="win98-btn" onclick="SantaUI.checkAnswer('answerB')">回答Bを送信</button>
+        <button type="button" id="answerBtn2" class="win98-btn" onclick="SantaUI.checkAnswer('step2')">回答を送信</button>
 
         <div id="clearBox2" class="success_msg">
-          <div>&gt; LOG DECRYPTION COMPLETED.</div>
-          <div>確認ありがとう。そちらはただのノイズデータで間違いなさそうだな。</div>
-          <div>システムテーブル『sys_tables』への参照権限を開放した。次のフェーズで内部構造を調査しよう。</div>
+          <div>&gt; TARGET IDENTIFIED : DJ1U51 (プランサー)</div>
+          <div>間違いないですね…『プランサー』が受取人情報変更画面からあなたのデータを操作しています。</div>
+          <div>すぐにプランサーの操作前後のスナップショットを確認してみましょう。</div>
           <div style="margin-top: 12px;">
-            <a href="chapter3.html" class="win98-btn">Chapter 3 へ進む &gt;&gt;</a>
+            <a id="nextChapterLink" href="chapter3.html?key=%E3%83%97%E3%83%A9%E3%83%B3%E3%82%B5%E3%83%BC" class="win98-btn">Chapter 3 へ進む &gt;&gt;</a>
           </div>
         </div>
       </div>
@@ -134,27 +137,30 @@
   <script>
     SantaUI.init({
       chapter: 2,
-      sqlPlaceholder: "例: SELECT DECODE(cipher_text, 'm_decode_lv1') FROM t_delivery_logs WHERE ... ORDER BY ...",
+      requiredKey: "th",
+      sqlPlaceholder: "例: select * from t_access_logs where accessed_at like '2026-12-01%' and target_id = '0626'",
       steps: [
         {
-          id: "answerA",
+          id: "step1",
           inputId: "answerInput1",
           errorId: "answerError1",
           btnId: "answerBtn1",
           clearId: "clearBox1",
           unlockSectionId: "phase2Section",
-          nextSqlPlaceholder: "例: SELECT DECODE(cipher_text, 'm_decode_lv1') FROM t_delivery_logs WHERE location_id = 'L01_X8' AND seq = 2",
-          answer: "sys_tables",
-          errorMsg: "ERROR: 回答Aが一致しません。location_id = 'L99_Z7' を復号したメッセージを確認してください。"
+          nextSqlPlaceholder: "例: select seq, user_id, decode(screen_id, 'm_screen') as screen_name, target_id from t_access_logs",
+          answer: "DJ1U51FJ1U53IJ1U56",
+          errorMsg: "ERROR: 回答が一致しません。ヒットした3名の user_id を昇順に区切り文字なしで連結して入力してください。"
         },
         {
-          id: "answerB",
+          id: "step2",
           inputId: "answerInput2",
           errorId: "answerError2",
           btnId: "answerBtn2",
           clearId: "clearBox2",
-          answer: "ノイズデータ",
-          errorMsg: "ERROR: 回答Bが一致しません。location_id = 'L01_X8' かつ seq = 2 の復号結果を確認してください。"
+          nextLinkId: "nextChapterLink",
+          nextPageUrl: "chapter3.html",
+          answer: ["プランサー", "ぷらんさー"],
+          errorMsg: "ERROR: 回答が一致しません。Step 1とStep 2の両方を満たす user_id を m_users で確認してください。"
         }
       ]
     });

@@ -14,6 +14,9 @@ window.SantaUI = (function () {
 
   let currentConfig = {
     chapter: null,
+    requiredKey: null,            // 前画面の回答（文字列または配列）。指定時は ?key=... の一致が必須
+    requiredKeyParam: "key",      // 検証するクエリパラメータ名
+    requiredKeyCaseSensitive: false,
     enableSqlConsole: false,
     sqlPlaceholder: "例: SELECT * FROM t_presents",
     revealDuration: null,       // 例: 1.4 または "1.4s"（未指定時はCSSの --reveal-duration を使用）
@@ -635,6 +638,15 @@ window.SantaUI = (function () {
       if (sqlInput) sqlInput.placeholder = step.nextSqlPlaceholder;
     }
 
+    if (step.nextLinkId && step.nextPageUrl) {
+      const linkEl = document.getElementById(step.nextLinkId);
+      if (linkEl) {
+        const paramName = currentConfig.requiredKeyParam || "key";
+        const keyVal = Array.isArray(step.answer) ? String(step.answer[0]) : String(step.answer);
+        linkEl.setAttribute("href", `${step.nextPageUrl}?${paramName}=${encodeURIComponent(keyVal)}`);
+      }
+    }
+
     clearBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
     if (typeof step.onClear === "function") {
@@ -643,7 +655,64 @@ window.SantaUI = (function () {
   }
 
   /* =========================================
-     8. 初期化
+     8. クエリ文字列によるアクセス認証ガード
+     ========================================= */
+  function verifyAccessKey(config) {
+    if (config.requiredKey == null || config.requiredKey === "") {
+      return true;
+    }
+
+    const paramName = config.requiredKeyParam || "key";
+    const params = new URLSearchParams(window.location.search);
+    const provided = (params.get(paramName) || "").trim();
+    if (!provided) {
+      return false;
+    }
+
+    const expectedList = Array.isArray(config.requiredKey)
+      ? config.requiredKey
+      : [config.requiredKey];
+
+    return expectedList.some(exp => {
+      if (config.requiredKeyCaseSensitive) {
+        return provided === String(exp);
+      }
+      return provided.toLowerCase() === String(exp).toLowerCase();
+    });
+  }
+
+  function renderAccessDenied() {
+    document.querySelectorAll("nav.menubar, #tableModal, #historyModal, #sqlDockBar, #sqlDrawer").forEach(el => {
+      el.remove();
+    });
+
+    const container = document.querySelector("main.container");
+    const deniedHtml = `
+      <div class="sys-header">
+        SYS://S.A.N.T.A._NETWORK [AUTH: DENIED] [STATUS: LOCKED]
+      </div>
+      <h1>==ACCESS DENIED==</h1>
+      <p class="error_msg" style="font-size: 14px; margin: 12px 0;">
+        ERROR: 認証キーが不足しているか、一致しません。
+      </p>
+      <p class="story_msg">このページを開くには、前の画面の回答を正しく送信して進んでください。</p>
+      <div style="margin-top: 16px;">
+        <a href="index.html" class="win98-btn">ログイン画面へ戻る</a>
+      </div>
+    `;
+
+    if (container) {
+      container.innerHTML = deniedHtml;
+    } else {
+      const main = document.createElement("main");
+      main.className = "container";
+      main.innerHTML = deniedHtml;
+      document.body.appendChild(main);
+    }
+  }
+
+  /* =========================================
+     9. 初期化
      ========================================= */
   function init(config) {
     const userConfig = config || {};
@@ -661,6 +730,13 @@ window.SantaUI = (function () {
       { enableSqlConsole: defaultEnableSql },
       userConfig
     );
+
+    // 前画面の回答（クエリ文字列）チェック
+    if (!verifyAccessKey(currentConfig)) {
+      renderAccessDenied();
+      startMatrix();
+      return;
+    }
 
     document.addEventListener("click", closeAllMenus);
     renderTableDropdown();

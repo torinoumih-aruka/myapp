@@ -18,9 +18,9 @@
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
       <div class="dropdown" id="dropdownPages">
-        <div class="dropdown-item" onclick="location.href='chapter1.html'">Chapter 1</div>
-        <div class="dropdown-item" onclick="location.href='chapter2.html'">Chapter 2</div>
-        <div class="dropdown-item" onclick="location.href='chapter3.html'">Chapter 3 (Current)</div>
+        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777206806'">Chapter 1</div>
+        <div class="dropdown-item" onclick="location.href='chapter2.html?key=th'">Chapter 2</div>
+        <div class="dropdown-item" onclick="location.href='chapter3.html?key=%E3%83%97%E3%83%A9%E3%83%B3%E3%82%B5%E3%83%BC'">Chapter 3 (Current)</div>
         <div class="dropdown-item disabled">Chapter 4 [LOCKED]</div>
       </div>
     </div>
@@ -28,46 +28,42 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [AUTH: GUEST_LV2] [PHASE: 3/4]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV2] [PHASE: 3/4]
     </div>
 
-    <h1 class="scroll-reveal">==SYSTEM AUDIT==</h1>
+    <h1 class="scroll-reveal">==CHAPTER 3 : MISSING SEQUENCE==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">システムテーブル（<span class="highlight">sys_tables</span>）への参照権限を取得した。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">ここには、現在の権限（LV2以下）で閲覧可能な全テーブルの一覧が記録されている。</p>
-      <p class="story-line scroll-reveal">まずは <span class="keyword">sys_tables</span> を調査し、新たに見つかったテーブルから犯人（<span class="keyword">INTRUDER</span>）のアクセス履歴を特定してくれ。</p>
+      <p class="story-line scroll-reveal">レインディアは、特定したプランサー（<span class="keyword">DJ1U51</span>）が最後に操作した時刻（<span class="keyword">2026-12-01 00:05:12</span>）前後のデータベース・スナップショットを調査した。</p>
+      <p class="story-line scroll-reveal">「…妙ですね。スナップショットを照合したところ、プランサーが変更した直後の配送先データは、現在の登録内容（<span class="keyword">th</span>）とは異なる値でした。」</p>
+      <p class="story-line scroll-reveal">つまり、プランサーの操作の『さらに後』に、誰かがもう一度データを書き換えていることになる。</p>
+      <p class="story-line scroll-reveal">レインディア「ログを見たとき、あなたの方で何か気になったことはありませんでしたか？」</p>
+      <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">seq</span>（連番）が飛び飛びになっていて、いくつもの番号が抜け落ちていることをレインディアに伝えた。</p>
+      <p class="story-line scroll-reveal">レインディア「なるほど…！より高い権限で記録された操作ログが、権限レベル不足で非表示になっていたようです。ただいまあなたのアクセス権限レベルを引き上げました。もう一度 <span class="highlight">t_access_logs</span> を調査してください！」</p>
     </div>
-    <p class="mini_msg scroll-reveal">※各テーブルのカラム定義は画面上部の「Table Lists」から確認できます。</p>
+    <p class="mini_msg scroll-reveal">※権限レベル上昇により、抜け落ちていた seq のログが参照可能になっています。</p>
 
-    <h2 class="scroll-reveal">[Chapter.3] 隠されたテーブルと犯人の痕跡を追え</h2>
+    <h2 class="scroll-reveal">[Chapter.3] 真の改ざん犯を特定せよ</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* step1 画面下部のSQL端末を開き、sys_tables を検索して犯人の行動を解読しよう */</p>
+      <p class="step_msg">/* step1 画面下部のSQL端末を開き、権限レベルアップ後の t_access_logs を再調査しよう */</p>
+      <p class="mini_msg">※プランサー（2026-12-01 00:05:12）の変更後に、受取人 0626 のデータを変更したユーザを探し、m_users で名前を確認してください。</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 犯人のログを復号し、「再暗号化されたテーブル名」を回答に入力しよう */</p>
-      <input type="text" id="answerInput" class="win98-input" placeholder="テーブル名を入力（半角英数字）">
+      <p class="step_msg">/* step2 プランサーの変更後にデータを書き換えた犯人の名前を入力しよう */</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="犯人の名前を入力（カタカナ）">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
-        <div>&gt; INTRUDER TRACE COMPLETED.</div>
-        <div>なんだと…一番最初に見た『t_presents』そのものが、LV3辞書で再暗号化されていたのか！</div>
-        <div>だが、今の権限では sys_tables に LV3辞書の名前は表示されない…。</div>
-        <div>これまでの命名規則からテーブル名を推理し、最終フェーズで真のデータを暴くしかない。</div>
+        <div>&gt; TRUE CULPRIT IDENTIFIED : BJ1U49 (ダッシャー)</div>
+        <div>プランサーの操作後にデータを書き換えていたのは…『ダッシャー』だったのですね。</div>
+        <div>しかも、ダッシャーのログには不自然な共通点があります。最終チャプターで真相とプレゼントの在り処を突き止めましょう！</div>
         <div style="margin-top: 12px;">
-          <a href="chapter4.html" class="win98-btn">Chapter 4 (FINAL) へ進む &gt;&gt;</a>
+          <a id="nextChapterLink" href="chapter4.html?key=%E3%83%80%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC" class="win98-btn">Chapter 4 (FINAL) へ進む &gt;&gt;</a>
         </div>
       </div>
     </div>
@@ -102,7 +98,8 @@
   <script>
     SantaUI.init({
       chapter: 3,
-      sqlPlaceholder: "例: SELECT * FROM sys_tables",
+      requiredKey: "プランサー",
+      sqlPlaceholder: "例: select * from t_access_logs where target_id = '0626' order by seq asc",
       steps: [
         {
           id: "step1",
@@ -110,8 +107,10 @@
           errorId: "answerError",
           btnId: "answerBtn",
           clearId: "clearBox",
-          answer: "t_presents",
-          errorMsg: "ERROR: 回答が一致しません。user_id = 'INTRUDER' のログを m_decode_lv2 で復号してください。"
+          nextLinkId: "nextChapterLink",
+          nextPageUrl: "chapter4.html",
+          answer: ["ダッシャー", "だっしゃー"],
+          errorMsg: "ERROR: 回答が一致しません。プランサーの変更後に target_id = '0626' を変更したユーザ名を m_users で確認してください。"
         }
       ]
     });

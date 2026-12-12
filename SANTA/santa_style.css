@@ -2,9 +2,15 @@
   box-sizing: border-box;
 }
 
+html {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   padding: 40px 12px 90px;
+  max-width: 100%;
   background-color: #0d0d0d;
   color: #00ff00;
   font-family: "Courier New", Consolas, "MS Gothic", monospace;
@@ -520,7 +526,9 @@ body.has-sql-console {
   position: fixed;
   bottom: 0;
   left: 0;
+  right: 0;
   width: 100%;
+  max-width: 100vw;
   background-color: #c0c0c0;
   border-top: 2px solid #ffffff;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.7);
@@ -535,22 +543,26 @@ body.has-sql-console {
 .sql-dock-inner {
   width: 100%;
   max-width: 600px;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sql-dock-toggle-btn {
   margin-top: 0;
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 6px 12px;
+  font-size: 13px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .sql-dock-status {
+  min-width: 0;
+  flex-shrink: 1;
   font-family: "Courier New", Consolas, monospace;
   font-size: 12px;
   color: #000000;
@@ -569,7 +581,10 @@ body.has-sql-console {
   position: fixed;
   bottom: 0;
   left: 0;
+  right: 0;
   width: 100%;
+  max-width: 100vw;
+  padding: 0 8px;
   z-index: 1400;
   display: flex;
   justify-content: center;
@@ -585,8 +600,10 @@ body.has-sql-console {
 .sql-drawer-window {
   pointer-events: auto;
   width: 100%;
-  max-width: 640px;
+  max-width: 600px;
+  min-width: 0;
   max-height: 68vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #c0c0c0;
@@ -604,21 +621,41 @@ body.has-sql-console {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-family: "MS UI Gothic", sans-serif;
   font-weight: bold;
   font-size: 13px;
   flex-shrink: 0;
 }
 
+.sql-drawer-titlebar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sql-drawer-titlebar .win95-close-btn {
+  flex-shrink: 0;
+}
+
 .sql-drawer-body {
-  padding: 10px 12px 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 10px 12px;
   background-color: #141414;
   border-top: 2px solid #404040;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .sql-drawer-body .win98-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   min-height: 76px;
   max-height: 150px;
 }
@@ -627,17 +664,20 @@ body.has-sql-console {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 6px;
 }
 
 .sql-drawer-actions .win98-btn {
   margin-top: 0;
   font-size: 13px;
-  padding: 6px 14px;
+  padding: 6px 12px;
 }
 
 .sql-drawer-body .result-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 10px;
   max-height: 26vh;
   overflow: auto;

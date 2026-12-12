@@ -168,6 +168,94 @@ window.SantaSQL = (function () {
   }
 
   /**
+   * 括弧のネストとクォートを考慮してトップレベルの AND で条件を分割
+   */
+  function splitTopLevelAnd(str) {
+    const result = [];
+    let current = "";
+    let depth = 0;
+    let inQuote = null;
+
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+
+      if (inQuote) {
+        current += ch;
+        if (ch === inQuote) inQuote = null;
+        continue;
+      }
+
+      if (ch === "'" || ch === '"') {
+        inQuote = ch;
+        current += ch;
+        continue;
+      }
+
+      if (ch === "(") {
+        depth++;
+        current += ch;
+        continue;
+      }
+
+      if (ch === ")") {
+        depth--;
+        current += ch;
+        continue;
+      }
+
+      if (depth === 0) {
+        const rest = str.slice(i);
+        const andMatch = rest.match(/^\s+and\s+/i);
+        if (andMatch && current.trim() !== "") {
+          result.push(current.trim());
+          current = "";
+          i += andMatch[0].length - 1;
+          continue;
+        }
+      }
+
+      current += ch;
+    }
+
+    if (current.trim() !== "") {
+      result.push(current.trim());
+    }
+    return result;
+  }
+
+  /**
+   * SQL の LIKE パターン（% / _）を正規表現に変換（大文字小文字を区別しない）
+   */
+  function buildLikeRegex(pattern) {
+    let regexStr = "^";
+    for (let i = 0; i < pattern.length; i++) {
+      const ch = pattern[i];
+      if (ch === "%") {
+        regexStr += "[\\s\\S]*";
+      } else if (ch === "_") {
+        regexStr += "[\\s\\S]";
+      } else if (/[.*+?^${}()|[\]\\]/.test(ch)) {
+        regexStr += "\\" + ch;
+      } else {
+        regexStr += ch;
+      }
+    }
+    regexStr += "$";
+    return new RegExp(regexStr, "i");
+  }
+
+  /**
+   * WHERE句の右辺値を評価（式評価に失敗した場合はリテラル文字列として扱う）
+   */
+  function evaluateWhereValue(expr, row, validCols, decodeTables, dbaDecodeTables) {
+    try {
+      return String(evaluateExpr(expr, row, validCols, decodeTables, dbaDecodeTables));
+    } catch (_) {
+      return expr.trim().replace(/^['"]|['"]$/g, "");
+    }
+  }
+
+  /**
    * 疑似SQLを実行して結果を返す
    */
   function execute(rawInput, db, decodeTables = {}, dbaDecodeTables = {}) {
@@ -209,26 +297,74 @@ window.SantaSQL = (function () {
     const validCols = rows.length > 0 ? Object.keys(rows[0]) : [];
 
     try {
-      // WHERE句の評価
+      // WHERE句の評価（=, !=, <>, LIKE, NOT LIKE, IN, NOT IN 対応）
       if (wherePart) {
-        const conditions = wherePart.split(/\s+and\s+/i);
-        for (const cond of conditions) {
-          const condMatch = cond.trim().match(/^(.+?)\s*(=|!=|<>)\s*(.+)$/);
+        const conditions = splitTopLevelAnd(wherePart);
+        for (const rawCond of conditions) {
+          const cond = rawCond.trim();
+
+          // 1. IN / NOT IN
+          const inMatch = cond.match(/^(.+?)\s+(not\s+in|in)\s*\((.*)\)$/i);
+          if (inMatch) {
+            const leftExpr = inMatch[1].trim();
+            const isNotIn = /^not\s+in$/i.test(inMatch[2]);
+            const rawList = splitTopLevel(inMatch[3], ",");
+            if (rawList.length === 0) {
+              throw new Error("SYNTAX ERROR: IN句の括弧内に値を1つ以上指定してください。（例: WHERE location_id IN ('L01_X8', 'L99_Z7')）");
+            }
+
+            // 結果0件時でも左辺の式バリデーションを行う
+            if (rows.length === 0 && db[tableName].length > 0) {
+              evaluateExpr(leftExpr, db[tableName][0], validCols, decodeTables, dbaDecodeTables);
+            }
+
+            rows = rows.filter(row => {
+              const leftVal = String(evaluateExpr(leftExpr, row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
+              const candidates = rawList.map(item =>
+                evaluateWhereValue(item, row, validCols, decodeTables, dbaDecodeTables).toLowerCase()
+              );
+              const matched = candidates.includes(leftVal);
+              return isNotIn ? !matched : matched;
+            });
+            continue;
+          }
+
+          // 2. LIKE / NOT LIKE
+          const likeMatch = cond.match(/^(.+?)\s+(not\s+like|like)\s+(.+)$/i);
+          if (likeMatch) {
+            const leftExpr = likeMatch[1].trim();
+            const isNotLike = /^not\s+like$/i.test(likeMatch[2]);
+            const rightExpr = likeMatch[3].trim();
+
+            if (rows.length === 0 && db[tableName].length > 0) {
+              evaluateExpr(leftExpr, db[tableName][0], validCols, decodeTables, dbaDecodeTables);
+            }
+
+            rows = rows.filter(row => {
+              const leftVal = String(evaluateExpr(leftExpr, row, validCols, decodeTables, dbaDecodeTables));
+              const pattern = evaluateWhereValue(rightExpr, row, validCols, decodeTables, dbaDecodeTables);
+              const matched = buildLikeRegex(pattern).test(leftVal);
+              return isNotLike ? !matched : matched;
+            });
+            continue;
+          }
+
+          // 3. =, !=, <>
+          const condMatch = cond.match(/^(.+?)\s*(=|!=|<>)\s*(.+)$/);
           if (!condMatch) {
-            throw new Error("SYNTAX ERROR: WHERE句は「カラム名 = '値'」の形式で指定してください。");
+            throw new Error("SYNTAX ERROR: WHERE句は「カラム名 = '値'」「LIKE 'パターン'」「IN ('値1', '値2')」の形式で指定してください。");
           }
           const leftExpr = condMatch[1].trim();
           const operator = condMatch[2];
           const rightExpr = condMatch[3].trim();
 
+          if (rows.length === 0 && db[tableName].length > 0) {
+            evaluateExpr(leftExpr, db[tableName][0], validCols, decodeTables, dbaDecodeTables);
+          }
+
           rows = rows.filter(row => {
             const leftVal = String(evaluateExpr(leftExpr, row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
-            let rightVal;
-            try {
-              rightVal = String(evaluateExpr(rightExpr, row, validCols, decodeTables, dbaDecodeTables)).toLowerCase();
-            } catch (_) {
-              rightVal = rightExpr.replace(/^['"]|['"]$/g, "").toLowerCase();
-            }
+            const rightVal = evaluateWhereValue(rightExpr, row, validCols, decodeTables, dbaDecodeTables).toLowerCase();
 
             if (operator === "=") return leftVal === rightVal;
             return leftVal !== rightVal;
