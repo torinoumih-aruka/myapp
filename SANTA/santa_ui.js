@@ -14,9 +14,49 @@ window.SantaUI = (function () {
    */
   const TERM_HINTS = [
     {
+      key: "テーブル",
+      title: "用語ヒント：テーブル",
+      description: "データベースでは表形式でデータが保存されており、ひとつのデータの塊を「テーブル」と言います。例えば、顧客情報が保存されているデータは「顧客テーブル」と言ったりします。"
+    },
+    {
       key: "SQL",
       title: "用語ヒント：SQL",
-      description: "SQL（Structured Query Language）は、リレーショナルデータベースからデータを検索・追加・更新・削除するための標準的なデータベース言語です。"
+      description: "SQL（Structured Query Language）は、データベースからデータを検索・追加・更新・削除するための標準的なプログラム言語です。"
+    },
+    {
+      key: "SELECT",
+      title: "用語ヒント：SELECT",
+      description: "SQL言語における、データを検索するための命令です。文法は「SELECT 項目名 FROM テーブル名」。SELECT *と書くと、そのテーブルの全ての項目を表示するため便利です。"
+    },
+    {
+      key: "WHERE",
+      title: "用語ヒント：WHERE",
+      description: "SELECT命令をする際に、データを特定の条件で絞り込むための命令です。文法はFROM句の後ろに「WHERE 項目名1=条件1 [[AND/OR] 項目名2=条件2]」。例えば、select * from t_presents where target_id = '0626'と書くと、target_idが0626のデータだけで絞り込まれます。"
+    },
+    {
+      key: "演算子",
+      title: "用語ヒント：演算子",
+      description: "プログラムの世界における+-×÷などの計算や操作を行うためのキーワードです。"
+    },
+    {
+      key: "AND",
+      title: "用語ヒント：AND",
+      description: "WHERE句で2つの条件が両方とも成立する場合のみヒットする検索を行うときに使用します。例えば、target_id = '0626' AND user_id = 'ABCD'と書くと、target_idが0626で、user_idがABCDのデータのみが検索できます。どちらか一方のみの条件が成立したときにヒットさせる場合は、ANDの代わりにORを使用します。"
+    },
+    {
+      key: "LIKE",
+      title: "用語ヒント：LIKE",
+      description: "前方一致、部分一致などの検索を行うときに使用する演算子です。例えば、accessed_at like '2026-12%'と書くと、accessed_atが「2026-12から始まる」検索を行うことができ、accessed_at like '%12%'と書くと「12を含む」検索を行います。"
+    },
+    {
+      key: "昇順",
+      title: "用語ヒント：昇順",
+      description: "アルファベット順、番号順など。低い値ほど先になり、高い値ほど後になる順序のこと。対義語は降順。"
+    },
+    {
+      key: "ORDER BY",
+      title: "用語ヒント：ORDER BY",
+      description: "SELECT命令をする際に、データの表示順を指定するための命令です。文法はSELECT文の末尾に「ORDER BY 項目名1[,項目名2]」。例えば、select * from t_presents where target_id = '0626' order by updated_atと書くと、target_idが0626だけで絞り込まれたデータがupdated_atの昇順で表示されます。"
     }
   ];
 
