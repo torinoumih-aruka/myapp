@@ -31,36 +31,41 @@
       SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV1] [NET: ISOLATED]
     </div>
 
-    <h1 class="scroll-reveal">==CHAPTER 1 : SYSTEM BRIEFING==</h1>
+    <h1 class="scroll-reveal">=1章 プレゼント配送データの確認=</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">ログインを確認しました。ようこそ、自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へ。</p>
-      <p class="story-line scroll-reveal">わたしは操作補助AIの<span class="highlight">レインディア</span>です。現在はログインID『<span class="keyword">AJ1U48</span>（ルドルフ）』として接続しています。</p>
-      <p class="story-line scroll-reveal">今回の調査で私たちが達成すべき目的は2つあります。<br>① データを改ざんした犯人を特定すること。<br>② あなた（受取人ID：<span class="keyword">0626</span>）宛てのプレゼントの隠し場所を特定すること。</p>
-      <p class="story-line scroll-reveal">システム内のデータはデータベースに保存されており、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('SQL', event)">SQL</a>という命令文を使って検索・確認することができます。</p>
-      <p class="story-line scroll-reveal">なお、このシステムには「アクセス権限レベル」が存在します。現在は権限レベルが低いため、閲覧できるテーブルやレコードには制限がかかっていますが、調査の進展に合わせて権限を引き上げていきましょう。</p>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">ルドルフさん（AJ1U48）のログインを確認しました。ようこそ、自動配送システム「<span class="highlight">S.A.N.T.A.</span>」へ。</p>
+        <p class="story-line scroll-reveal">わたしは操作補助AIの<span class="highlight">レインディア</span>です。</p>
+      </div>
+      <p class="story-line scroll-reveal">どうやら、ログインID「AJ1U48」は<span class="highlight">ルドルフ</span>という人のIDのようだ。</p>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">今回の調査で私たちが達成すべき目的は2つあります。<br>#1.データを改ざんした犯人を特定すること。<br>#2.あなた（受取人ID：<span class="keyword">0626</span>）宛てのプレゼントの隠し場所を特定すること。</p>
+        <p class="story-line scroll-reveal">システム内のデータはデータベースに保存されており、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('SQL', event)">SQL</a>という命令文を使って検索・確認することができます。</p>
+        <p class="story-line scroll-reveal">なお、このシステムには「アクセス権限レベル」が存在します。現在は権限レベルが低いため、閲覧できる<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('テーブル', event)">テーブル</a>やデータには制限がかかっていますが、調査の進展に合わせて権限を引き上げていきましょう。</p>
+        <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、harukaさんに質問してください）</p>
+      </div>
     </div>
-    <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、haruka様に質問してください）</p>
-
-    <h2 class="scroll-reveal">[Chapter.1] プレゼント配送データを確認せよ</h2>
+    <h2 class="scroll-reveal">#1.SQLの「<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('SELECT', event)">SELECT</a>文」を実行してみよう</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* step1 画面下部の「SQL端末を開く」から、select * from t_presents を実行してみよう */</p>
-      <p class="mini_msg">※画面上部の「Table Lists」からテーブル定義（t_presents / m_users）を確認できます。</p>
+      <p class="step_msg">/* 画面下部の「SQL端末を開く」から、"select * from t_presents" を実行してみよう */</p>
+      <p class="mini_msg">（「Table Lists」からテーブル定義（t_presents / m_users）を確認できます。）</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 結果から、recipient_id = '0626' の location_id を回答に入力しよう */</p>
+      <p class="step_msg">/* step2 実行結果から、recipient_idが0626のデータを探し、location_id項目の値を回答に入力しよう */</p>
       <input type="text" id="answerInput" class="win98-input" placeholder="location_idを入力">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
         <div>&gt; RECORD CONFIRMED : location_id = "th"</div>
-        <div>確認ありがとうございます。ですが…その配送先ID『th』には見覚えがありません。</div>
-        <div>アクセスログの調査権限を開放しました。次のチャプターへ進みましょう。</div>
+        <div class="ai-speech">
+            <p class="story-line">確認ありがとうございます。<br>ですが、その配送先ID『th』には見覚えがありません。やはり、データが改ざんされている可能性が高いです。調査を進めるため、アクセスログの調査権限を開放します。お待ちください…</p>
+        </div>
         <div style="margin-top: 12px;">
           <a id="nextChapterLink" href="chapter2.html?key=th" class="win98-btn">Chapter 2 へ進む &gt;&gt;</a>
         </div>

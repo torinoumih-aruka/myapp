@@ -467,7 +467,7 @@ body.has-sql-console {
 
 .story-line {
   font-size: 14px;
-  color: #d0ffd0;
+  color: #ffffff;
   white-space: pre-line;
   margin: 0 0 30px;
   line-height: 1.8;
@@ -475,6 +475,24 @@ body.has-sql-console {
 
 .story-line:last-child {
   margin-bottom: 12px;
+}
+
+/* AI（レインディア）のセリフ枠 */
+.ai-speech {
+  color: #00FA9A;
+  background-color: #303030;
+  border: 1px solid #aaaaaa;
+  padding: 12px 14px;
+  margin: 0 0 26px;
+}
+
+.ai-speech .story-line {
+  color: #00FA9A;
+  margin: 0 0 14px;
+}
+
+.ai-speech .story-line:last-child {
+  margin-bottom: 0;
 }
 
 .scroll-reveal {

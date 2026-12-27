@@ -33,57 +33,103 @@
 
     <h1 class="scroll-reveal">==CHAPTER 2 : ACCESS LOG ANALYSIS==</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">「…やはり、改ざんされていますね。」</p>
-      <p class="story-line scroll-reveal">レインディアの照合結果によると、先ほどの配送先ID『<span class="keyword">th</span>』はシステムに存在しない不正な値だった。データの改ざんによって、プレゼントが誤った場所へ配送されてしまっているようだ。</p>
-      <p class="story-line scroll-reveal">現在、被害拡大を防ぐためシステム全般でネットワーク遮断を講じており、あなたが使用しているログインID（<span class="keyword">AJ1U48</span>）の新たなアクセスログは記録されない状態になっている。</p>
-      <p class="story-line scroll-reveal">まずはアクセスログテーブル（<span class="highlight">t_access_logs</span>）を確認して、誰がデータを改ざんしたのか絞り込んでいこう。</p>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">やはり、改ざんされていますね。</p>
+      </div>
+      <p class="story-line scroll-reveal">レインディアの照合結果によると、配送先ID『<span class="keyword">th</span>』はシステムに存在しない不正な値だった。データの改ざんによって、プレゼントが誤った場所へ配送されてしまっているようだ。</p>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">現在、被害拡大を防ぐためネットワーク遮断を講じており、あなたが使用しているログインID（<span class="keyword">AJ1U48</span>）の新たなアクセスログは記録されない状態になっている。</p>
+        <p class="story-line scroll-reveal">早速、アクセスログテーブル（<span class="highlight">t_access_logs</span>）を確認して、誰がデータを改ざんしたのか絞り込んでいきましょう。</p>
+      </div>
     </div>
-    <p class="mini_msg scroll-reveal">※画面上部「Query History」やSQL端末の「履歴」から Chapter 1 のSQLを貼り付けて、テーブル名を t_access_logs に書き換えて実行すると便利です。</p>
 
     <!-- =====================================
          Step 1（時期と受取人IDによる絞り込み）
-         ===================================== -->
+         ===================================== -->    
     <section id="phase1Section" class="chapter-step unlocked">
-      <h2 class="scroll-reveal">[Chapter.2 - Step 1] 時期と受取人IDから容疑者を絞り込め</h2>
+
+      <h2 class="scroll-reveal">#2.受取人ID「0626」のアクセスログを確認しよう</h2>
+      <p class="step_msg scroll-reveal">/* 画面上部「Query History」やSQL端末の「履歴」では、過去10件の実行SQLが保存されていて、SQLを貼り付けることができます。有効活用しましょう。*/</p>
 
       <div class="story-flow">
-        <p class="story-line scroll-reveal">レインディア「改ざんが起きたのはここ1か月以内、特に <span class="keyword">2026-12-01</span> のアクセスが怪しいようです。受取人IDはあなたの <span class="keyword">0626</span> で絞り込んでみましょう。」</p>
+        <div class="ai-speech scroll-reveal">
+          <p class="story-line scroll-reveal">被害を受けたのは、あなたのID「0626」です。<br>アクセスログはデータ量が多いので<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('WHERE', event)">WHERE</a>を使用してデータを絞り込みましょう。</p>          
+          <p class="story-line scroll-reveal">受取人IDの項目名はtarget_idです。あなたのIDは0626なので<span class="keyword">target_id = '0626'</span>とWHERE条件を書けば絞り込めると思います。</p>
+        </div>
       </div>
 
       <div class="scroll-reveal">
-        <p class="step_msg">/* step1 accessed_at like '2026-12-01%' and target_id = '0626' で t_access_logs を検索しよう */</p>
-        <p class="mini_msg">※まずは select * from t_access_logs で全体を確認してから絞り込んでもOKです。</p>
+        <p class="step_msg">/* accessed_at target_id = '0626' で t_access_logs を検索しよう */</p>
         <div class="sql-launch-hint">
           <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
         </div>
       </div>
 
       <div class="answer-box scroll-reveal">
-        <p class="step_msg">/* step2 ヒットした3名の user_id を昇順に連結して入力しよう（区切り文字なし） */</p>
-        <input type="text" id="answerInput1" class="win98-input" placeholder="例: XX1X00YY1Y00ZZ1Z00">
+        <p class="step_msg">/* ヒットした件数を入力しよう */</p>
+        <input type="text" id="answerInput1" class="win98-input">
         <p id="answerError1" class="error_msg"></p>
         <button type="button" id="answerBtn1" class="win98-btn" onclick="SantaUI.checkAnswer('step1')">回答を送信</button>
 
         <div id="clearBox1" class="success_msg">
-          <div>&gt; SUSPECTS NARROWED DOWN TO 3 USERS.</div>
-          <div>なるほど、この3名（プランサー・ダンナー・コメット）に絞り込めましたね。</div>
+          <div>&gt; 6 LOGS FOUND FOR TARGET 0626.</div>
+          <div>6件ヒットしましたね。ただ、少し古いログも含まれているようです。さらに時期で絞り込んでみましょう。</div>
           <div class="scroll-cue">▼ 次の絞り込み手順が解放されました。下へスクロールしてください</div>
         </div>
       </div>
     </section>
 
     <!-- =====================================
-         Step 2（操作画面による犯人特定）
+         Step 2（時期による絞り込み：LIKE演算子）
          ===================================== -->
     <section id="phase2Section" class="chapter-step locked">
       <hr class="step-divider scroll-reveal">
 
-      <h2 class="scroll-reveal">[Chapter.2 - Step 2] 操作画面から犯人を特定せよ</h2>
+      <h2 class="scroll-reveal">#2-2.アクセス日時で絞り込もう</h2>
 
       <div class="story-flow">
-        <p class="story-line scroll-reveal">レインディア「次は、実際にデータを書き換えられる『<span class="highlight">受取人情報変更画面</span>』を操作したユーザで絞り込んでみましょう。」</p>
-        <p class="story-line scroll-reveal">画面名は画面マスタ（<span class="highlight">m_screen</span>）で管理されている。<span class="keyword">DECODE(screen_id, 'm_screen')</span> で画面名に変換するか、あらかじめ <span class="highlight">m_screen</span> を参照して <span class="keyword">screen_id</span> で絞り込めば3名がヒットするはずだ。</p>
-        <p class="story-line scroll-reveal">Step 1 と Step 2 の両方を満たすユーザIDを突き止め、ユーザマスタ（<span class="highlight">m_users</span>）からその名前を特定しよう。</p>
+        <div class="ai-speech scroll-reveal">
+          <p class="story-line scroll-reveal">改ざんが起きたのは12月に入ってからという事が分かっています。 <span class="keyword">2026-12-01</span> のアクセスが怪しいようです。<br>先ほどの条件に <span class="keyword">accessed_at like '2026-12-01%'</span> を追加して絞り込んでみましょう。</p>
+          <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('AND', event)">AND</a>で条件をつなげ、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('LIKE', event)">LIKE</a> <a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('演算子', event)">演算子</a>を使って期間の絞り込みを追加しましょう。</p>
+        </div>
+      </div>
+
+      <div class="scroll-reveal">
+        <p class="step_msg">/* accessed_at like '2026-12-01%' and target_id = '0626' で t_access_logs を検索しよう */</p>
+        <div class="sql-launch-hint">
+          <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
+        </div>
+      </div>
+
+      <div class="answer-box scroll-reveal">
+        <p class="step_msg">/* ヒットした3名の user_id を<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('昇順', event)">昇順</a>に連結して入力しよう（区切り文字なし） */</p>
+        <input type="text" id="answerInput2" class="win98-input" placeholder="例: XX1X00YY1Y00ZZ1Z00">
+        <p id="answerError2" class="error_msg"></p>
+        <button type="button" id="answerBtn2" class="win98-btn" onclick="SantaUI.checkAnswer('step2')">回答を送信</button>
+
+        <div id="clearBox2" class="success_msg">
+          <div>&gt; SUSPECTS NARROWED DOWN TO 3 USERS.</div>
+          <div>なるほど、3名のユーザID（DJ1U51、FJ1U53、IJ1U56）に絞り込めましたね。</div>
+          <div class="scroll-cue">▼ 次の絞り込み手順が解放されました。下へスクロールしてください</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         Step 3（操作画面による犯人特定）
+         ===================================== -->
+    <section id="phase3Section" class="chapter-step locked">
+      <hr class="step-divider scroll-reveal">
+
+      <h2 class="scroll-reveal">#2-3.操作画面から犯人を特定しよう</h2>
+
+      <div class="story-flow">
+        <div class="ai-speech scroll-reveal">
+          <p class="story-line scroll-reveal">次は、実際にデータを書き換えられる『<span class="highlight">受取人情報変更画面</span>』を操作したユーザで絞り込んでみましょう。</p>
+          <p class="story-line scroll-reveal">受取人情報変更画面の画面IDをハッキリさせておく必要があるので、画面マスター（<span class="highlight">m_screen</span>）を調べて、受取人情報変更画面のIDを調べましょう。</p>
+          <p class="story-line scroll-reveal">ユーザIDに対応する名前を調べるときは、ユーザマスター（<span class="highlight">m_users</span>）をチェックしましょう。</p>       
+          <p class="story-line scroll-reveal">target_id=0626のデータの中で、12月1日以降のログの中で、受取人情報変更画面を操作している人が一人だけいるはずです。その人の名前を回答してください。</p>
+        </div>
       </div>
 
       <div class="sql-launch-hint scroll-reveal">
@@ -92,11 +138,11 @@
 
       <div class="answer-box scroll-reveal">
         <p class="step_msg">/* step3 特定した犯人の名前（カタカナ）を回答に入力しよう */</p>
-        <input type="text" id="answerInput2" class="win98-input" placeholder="犯人の名前を入力（例：ルドルフ）">
-        <p id="answerError2" class="error_msg"></p>
-        <button type="button" id="answerBtn2" class="win98-btn" onclick="SantaUI.checkAnswer('step2')">回答を送信</button>
+        <input type="text" id="answerInput3" class="win98-input" placeholder="犯人の名前を入力（例：ルドルフ）">
+        <p id="answerError3" class="error_msg"></p>
+        <button type="button" id="answerBtn3" class="win98-btn" onclick="SantaUI.checkAnswer('step3')">回答を送信</button>
 
-        <div id="clearBox2" class="success_msg">
+        <div id="clearBox3" class="success_msg">
           <div>&gt; TARGET IDENTIFIED : DJ1U51 (プランサー)</div>
           <div>間違いないですね…『プランサー』が受取人情報変更画面からあなたのデータを操作しています。</div>
           <div>すぐにプランサーの操作前後のスナップショットを確認してみましょう。</div>
@@ -138,7 +184,7 @@
     SantaUI.init({
       chapter: 2,
       requiredKey: "th",
-      sqlPlaceholder: "例: select * from t_access_logs where accessed_at like '2026-12-01%' and target_id = '0626'",
+      sqlPlaceholder: "例: select * from t_access_logs where target_id = '0626'",
       steps: [
         {
           id: "step1",
@@ -147,9 +193,9 @@
           btnId: "answerBtn1",
           clearId: "clearBox1",
           unlockSectionId: "phase2Section",
-          nextSqlPlaceholder: "例: select seq, user_id, decode(screen_id, 'm_screen') as screen_name, target_id from t_access_logs",
-          answer: "DJ1U51FJ1U53IJ1U56",
-          errorMsg: "ERROR: 回答が一致しません。ヒットした3名の user_id を昇順に区切り文字なしで連結して入力してください。"
+          nextSqlPlaceholder: "例: select * from t_access_logs where accessed_at like '2026-12-01%' and target_id = '0626'",
+          answer: ["6", "6件"],
+          errorMsg: "ERROR: 回答が一致しません。target_id = '0626' でヒットした件数を確認してください。"
         },
         {
           id: "step2",
@@ -157,10 +203,21 @@
           errorId: "answerError2",
           btnId: "answerBtn2",
           clearId: "clearBox2",
+          unlockSectionId: "phase3Section",
+          nextSqlPlaceholder: "例: select seq, user_id, decode(screen_id, 'm_screen') as screen_name, target_id from t_access_logs",
+          answer: "DJ1U51FJ1U53IJ1U56",
+          errorMsg: "ERROR: 回答が一致しません。ヒットした3名の user_id を昇順に区切り文字なしで連結して入力してください。"
+        },
+        {
+          id: "step3",
+          inputId: "answerInput3",
+          errorId: "answerError3",
+          btnId: "answerBtn3",
+          clearId: "clearBox3",
           nextLinkId: "nextChapterLink",
           nextPageUrl: "chapter3.html",
           answer: ["プランサー", "ぷらんさー"],
-          errorMsg: "ERROR: 回答が一致しません。Step 1とStep 2の両方を満たす user_id を m_users で確認してください。"
+          errorMsg: "ERROR: 回答が一致しません。Step 2とStep 3の両方を満たす user_id を m_users で確認してください。"
         }
       ]
     });

@@ -34,6 +34,21 @@
     <h1 class="scroll-reveal">==CHAPTER 3 : MISSING SEQUENCE==</h1>
     <div class="story-flow">
       <p class="story-line scroll-reveal">レインディアは、特定したプランサー（<span class="keyword">DJ1U51</span>）が最後に操作した時刻（<span class="keyword">2026-12-01 00:05:12</span>）前後のデータベース・スナップショットを調査した。</p>
+
+      <p class="story-line scroll-reveal">
+        select
+         seq
+         ,user_id
+         ,decode(user_id,'m_users') as user_nm
+         ,screen_id
+         ,decode(screen_id,'m_screen') as scrn_nm
+         ,accessed_at
+        from 
+          t_access_logs 
+        where 
+          target_id = '0626'
+        and accessed_at like '2026-12-%'
+        </p>
       <p class="story-line scroll-reveal">「…妙ですね。スナップショットを照合したところ、プランサーが変更した直後の配送先データは、現在の登録内容（<span class="keyword">th</span>）とは異なる値でした。」</p>
       <p class="story-line scroll-reveal">つまり、プランサーの操作の『さらに後』に、誰かがもう一度データを書き換えていることになる。</p>
       <p class="story-line scroll-reveal">レインディア「ログを見たとき、あなたの方で何か気になったことはありませんでしたか？」</p>
