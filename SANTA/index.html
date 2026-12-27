@@ -87,10 +87,11 @@
     <h1 class="scroll-reveal">==STORY==</h1>
     <div class="story-flow">
       <p class="story-line scroll-reveal">「おかしい・・・」</p>
-      <p class="story-line scroll-reveal">クリスマスはとうに過ぎたというのに、うちにはついにプレゼントが来なかった。</p>
-      <p class="story-line scroll-reveal">世知辛い世の中になったものだと愁いに沈んでいたところ、あなたのスマホに見知らぬ一通の通知が届いた。</p>
+      <p class="story-line scroll-reveal">クリスマスはとうに過ぎたというのに、ついにプレゼントが来なかった。</p>
+      <p class="story-line scroll-reveal">今年はプレゼント無しか・・・と諦めかけていたあなたのスマホに見知らぬ一通の通知が届いた。</p>
 
-      <p class="story-line scroll-reveal">『はじめまして。わたしは<span class="highlight">レインディア</span>。<br>プレゼントの自動配送システム「<span class="highlight">S.A.N.T.A.</span>」が何者かの手によって暗号化されてしまい、あなた宛てのクリスマスプレゼントが枕元以外に配送されてしまったようです。<br>本来であれば、弊社の技術スタッフ・・・<br>あなたの近くには<span class="keyword">SQL</span>に詳しい方がいると伺っています。その方と協力しあって、解析をお願いします。<br>ここから「<span class="highlight">S.A.N.T.A.</span>」にログインすることができます。<br>どうかよろしくお願いします。』</p>
+      <p class="story-line scroll-reveal">『はじめまして。わたしは<span class="highlight">レインディア</span>。<br>プレゼントの自動配送システム「<span class="highlight">S.A.N.T.A.</span>」が何者かの手によって暗号化されてしまい、あなた宛てのクリスマスプレゼントが枕元以外に配送されてしまったようです。<br>本来であればシステム担当者が対応するところですが、皆さんクリスマス休暇に入ってしまっていて連絡がつかない状態です。<br></p>
+      <p class="story-line scroll-reveal">幸いなことに、あなたの近くには<span class="keyword">SQL</span>に詳しい方がいると伺っています。その方と協力しあって、解析をお願いします。<br>ここから「<span class="highlight">S.A.N.T.A.</span>」にログインすることができます。<br>どうかよろしくお願いします。』</p>
     </div>
 
     <div class="story-flow">
@@ -105,7 +106,7 @@
 
       <div class="story-flow">
         <p class="story-line scroll-reveal">自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へのアクセスには認証が必要です。</p>
-        <p class="story-line scroll-reveal">パスワードは半角数字12桁で入力してください。</p>
+        <p class="story-line scroll-reveal">パスワードは半角数字6桁で入力してください。</p>
       </div>
 
       <form id="loginForm" class="scroll-reveal" onsubmit="handleLogin(event)">
@@ -123,16 +124,17 @@
         <div class="login-field">
           <label class="login-label" for="loginPassword">PASSWORD</label>
           <div class="password-row">
-            <span class="password-prefix">4_</span>
+            <span class="password-prefix">4</span>
             <input
               type="text"
               id="loginPassword"
               class="win98-input"
               inputmode="numeric"
-              maxlength="12"
+              maxlength="6"
               autocomplete="off"
-              placeholder="半角数字12桁"
+              placeholder="半角数字6桁"
             >
+            <span class="password-prefix">206806</span>
           </div>
         </div>
 
@@ -146,7 +148,7 @@
     // マトリックス背景とスクロール演出のみ初期化（ログイン画面ではSQL端末なし）
     SantaUI.init({ enableSqlConsole: false });
 
-    const CORRECT_PASSWORD = "902777206806";
+    const CORRECT_PASSWORD = "902777";
 
     function handleLogin(event) {
       event.preventDefault();

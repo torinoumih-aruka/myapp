@@ -8,6 +8,18 @@ window.SantaUI = (function () {
   const HISTORY_STORAGE_KEY = "SANTA QUERY";
   const MAX_HISTORY_COUNT = 10;
 
+  /**
+   * 専門用語ヒント対応表
+   * 他の語句を追加する場合は、この配列に { key, title, description } を追加してください。
+   */
+  const TERM_HINTS = [
+    {
+      key: "SQL",
+      title: "用語ヒント：SQL",
+      description: "SQL（Structured Query Language）は、リレーショナルデータベースからデータを検索・追加・更新・削除するための標準的なデータベース言語です。"
+    }
+  ];
+
   let selectedHistoryIndex = -1;
   let scrollRevealTicking = false;
   let scrollRevealInitialized = false;
@@ -303,6 +315,62 @@ window.SantaUI = (function () {
       textarea.focus();
     }
     closeHistoryModal();
+  }
+
+  /* =========================================
+     3.5. 専門用語ヒントモーダル
+     ========================================= */
+  function setupTermHintModalUI() {
+    if (document.getElementById("termHintModal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "termHintModal";
+    modal.className = "modal-overlay";
+    modal.onclick = function (e) {
+      if (e.target.id === "termHintModal") closeTermHintModal();
+    };
+
+    modal.innerHTML = `
+      <div class="win95-modal">
+        <div class="win95-titlebar">
+          <span id="termHintModalTitle">用語ヒント</span>
+          <button type="button" class="win95-close-btn" onclick="SantaUI.closeTermHintModal()">×</button>
+        </div>
+        <div class="win95-modal-body">
+          <div id="termHintModalBody" class="term-hint-body"></div>
+          <div class="modal-footer">
+            <button type="button" class="win98-btn" onclick="SantaUI.closeTermHintModal()">閉じる</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  function openTermHintModal(termKey, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    closeAllMenus();
+    setupTermHintModalUI();
+
+    const targetKey = String(termKey || "").trim().toLowerCase();
+    const entry = TERM_HINTS.find(item => String(item.key).toLowerCase() === targetKey);
+    if (!entry) return;
+
+    const titleEl = document.getElementById("termHintModalTitle");
+    const bodyEl = document.getElementById("termHintModalBody");
+    const modal = document.getElementById("termHintModal");
+
+    if (titleEl) titleEl.textContent = entry.title || `用語ヒント：${entry.key}`;
+    if (bodyEl) bodyEl.textContent = entry.description || "";
+    if (modal) modal.classList.add("show");
+  }
+
+  function closeTermHintModal() {
+    const modal = document.getElementById("termHintModal");
+    if (modal) modal.classList.remove("show");
   }
 
   /* =========================================
@@ -741,6 +809,7 @@ window.SantaUI = (function () {
     document.addEventListener("click", closeAllMenus);
     renderTableDropdown();
     setupQueryHistoryUI();
+    setupTermHintModalUI();
     setupSqlConsoleUI();
     setupScrollReveal();
     startMatrix();
@@ -748,6 +817,7 @@ window.SantaUI = (function () {
 
   return {
     init,
+    TERM_HINTS,
     toggleMenu,
     openTableModal,
     closeTableModal,
@@ -755,6 +825,8 @@ window.SantaUI = (function () {
     openHistoryModal,
     closeHistoryModal,
     pasteSelectedHistory,
+    openTermHintModal,
+    closeTermHintModal,
     openSqlConsole,
     closeSqlConsole,
     toggleSqlConsole,
