@@ -18,7 +18,7 @@
     <div class="menu-item" id="menuPages" onclick="SantaUI.toggleMenu('dropdownPages', 'menuPages', event)">
       Pages
       <div class="dropdown" id="dropdownPages">
-        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777206806'">Chapter 1 (Current)</div>
+        <div class="dropdown-item" onclick="location.href='chapter1.html?key=902777'">Chapter 1 (Current)</div>
         <div class="dropdown-item disabled">Chapter 2 [LOCKED]</div>
         <div class="dropdown-item disabled">Chapter 3 [LOCKED]</div>
         <div class="dropdown-item disabled">Chapter 4 [LOCKED]</div>
@@ -36,7 +36,7 @@
       <p class="story-line scroll-reveal">ログインを確認しました。ようこそ、自動配送システム『<span class="highlight">S.A.N.T.A.</span>』へ。</p>
       <p class="story-line scroll-reveal">わたしは操作補助AIの<span class="highlight">レインディア</span>です。現在はログインID『<span class="keyword">AJ1U48</span>（ルドルフ）』として接続しています。</p>
       <p class="story-line scroll-reveal">今回の調査で私たちが達成すべき目的は2つあります。<br>① データを改ざんした犯人を特定すること。<br>② あなた（受取人ID：<span class="keyword">0626</span>）宛てのプレゼントの隠し場所を特定すること。</p>
-      <p class="story-line scroll-reveal">システム内のデータはデータベースに保存されており、<span class="keyword">SQL</span>という命令文を使って検索・確認することができます。</p>
+      <p class="story-line scroll-reveal">システム内のデータはデータベースに保存されており、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('SQL', event)">SQL</a>という命令文を使って検索・確認することができます。</p>
       <p class="story-line scroll-reveal">なお、このシステムには「アクセス権限レベル」が存在します。現在は権限レベルが低いため、閲覧できるテーブルやレコードには制限がかかっていますが、調査の進展に合わせて権限を引き上げていきましょう。</p>
     </div>
     <p class="mini_msg scroll-reveal">（SQLの書き方がわからない場合は、haruka様に質問してください）</p>
@@ -97,7 +97,7 @@
   <script>
     SantaUI.init({
       chapter: 1,
-      requiredKey: "902777206806",
+      requiredKey: "902777",
       sqlPlaceholder: "例: select * from t_presents",
       steps: [
         {
