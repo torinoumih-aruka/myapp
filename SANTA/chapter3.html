@@ -31,36 +31,37 @@
       SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV2] [PHASE: 3/4]
     </div>
 
-    <h1 class="scroll-reveal">==CHAPTER 3 : MISSING SEQUENCE==</h1>
+    <h1 class="scroll-reveal">=3章　犯人は誰=</h1>
     <div class="story-flow">
-      <p class="story-line scroll-reveal">レインディアは、特定したプランサー（<span class="keyword">DJ1U51</span>）が最後に操作した時刻（<span class="keyword">2026-12-01 00:05:12</span>）前後のデータベース・スナップショットを調査した。</p>
+      <p class="story-line scroll-reveal">レインディアの調査結果は意外な内容だった。</p>
 
-      <p class="story-line scroll-reveal">
-        select
-         seq
-         ,user_id
-         ,decode(user_id,'m_users') as user_nm
-         ,screen_id
-         ,decode(screen_id,'m_screen') as scrn_nm
-         ,accessed_at
-        from 
-          t_access_logs 
-        where 
-          target_id = '0626'
-        and accessed_at like '2026-12-%'
-        </p>
+    <pre class="sql-sample scroll-reveal">select
+  number
+  ,user_id
+  ,decode(user_id,'m_users') as user_nm
+  ,screen_id
+  ,decode(screen_id,'m_screen') as scrn_nm
+  ,accessed_at
+from 
+  t_access_logs 
+where 
+  target_id = '0626'
+and accessed_at like '2026-12-%'</pre>
+
         <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">スナップショットを照合したところ、プランサーは犯人ではないようです。</p>
-          <p class="story-line scroll-reveal">プランサーの操作の『さらに後』に、誰かがもう一度データを書き換えているようです。</p>
-          <p class="story-line scroll-reveal">レインディア「ログを見たとき、あなたの方で何か気になったことはありませんでしたか？」</p>
-          <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">seq</span>（連番）が飛び飛びになっていて、いくつもの番号が抜け落ちていることをレインディアに伝えた。</p>
-          <p class="story-line scroll-reveal">レインディア「なるほど…！より高い権限で記録された操作ログが、権限レベル不足で非表示になっていたようです。ただいまあなたのアクセス権限レベルを引き上げました。もう一度 <span class="highlight">t_access_logs</span> を調査してください！」</p>
+          <p class="story-line scroll-reveal">スナップショットを照合したところ、プランサーは犯人ではないようです。<br>プランサーの操作の <span class="highlight">さらに後</span> に、誰かがもう一度データを書き換えているようです。</p>
+          <p class="story-line scroll-reveal">アクセスログを見たとき、あなたの方で何か気になったことはありませんでしたか？</p>
+        </div>
+
+        <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">number</span>（連番）の番号が、いくつも抜け落ちていることをレインディアに伝えた。</p>
+
+        <div class="ai-speech scroll-reveal">
+          <p class="story-line scroll-reveal">なるほど…。より高い権限で記録された操作ログが、権限レベル不足で非表示になっているようですね。<br>アクセス権限レベルを更に引き上げました。もう一度 <span class="highlight">t_access_logs</span> 調査してみましょう。</p>
         </div>
 
     </div>
-    <p class="mini_msg scroll-reveal">※権限レベル上昇により、抜け落ちていた seq のログが参照可能になっています。</p>
 
-    <h2 class="scroll-reveal">[Chapter.3] 真の改ざん犯を特定せよ</h2>
+    <h2 class="scroll-reveal">#3 真の改ざん犯を特定しよう</h2>
 
     <div class="scroll-reveal">
       <p class="step_msg">/* step1 画面下部のSQL端末を開き、権限レベルアップ後の t_access_logs を再調査しよう */</p>

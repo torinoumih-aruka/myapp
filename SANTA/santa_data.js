@@ -107,7 +107,7 @@ window.SantaData = (function () {
       schema: {
         comment: "アクセスログ",
         columns: [
-          { pk: "*", name: "seq",         nullable: "not null", type: "number",   comment: "連番" },
+          { pk: "*", name: "number",      nullable: "not null", type: "number",   comment: "連番" },
           { pk: "",  name: "user_id",     nullable: "not null", type: "string",   comment: "アクセスユーザ" },
           { pk: "",  name: "screen_id",   nullable: "not null", type: "string",   comment: "操作画面" },
           { pk: "",  name: "target_id",   nullable: "not null", type: "string",   comment: "受取人" },
@@ -117,42 +117,60 @@ window.SantaData = (function () {
       rows: [
         // ※ネットワーク遮断中のため、プレイヤー(AJ1U48:ルドルフ)のレコードは増えない設定
         // ※Chapter 2 時点ではダッシャー(BJ1U49)のログ（seq = 9, 11, 13, 14, 16, 17, 18, 20, 21）が権限不足で欠落している
-        { _chapters: [2, 3, 4], seq: 1,  user_id: "CJ1U50", screen_id: "SC_001", target_id: "0101", accessed_at: "2026-11-25 18:12:04" },
-        { _chapters: [2, 3, 4], seq: 2,  user_id: "CJ1U50", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-11-26 11:20:15" },
-        { _chapters: [2, 3, 4], seq: 3,  user_id: "GJ1U54", screen_id: "SC_003", target_id: "0626", accessed_at: "2026-11-27 15:42:08" },
-        { _chapters: [2, 3, 4], seq: 4,  user_id: "EJ1U52", screen_id: "SC_002", target_id: "0315", accessed_at: "2026-11-28 21:04:33" },
-        { _chapters: [2, 3, 4], seq: 5,  user_id: "HJ1U55", screen_id: "SC_002", target_id: "0812", accessed_at: "2026-11-29 22:41:19" },
-        { _chapters: [2, 3, 4], seq: 6,  user_id: "EJ1U52", screen_id: "SC_004", target_id: "0626", accessed_at: "2026-11-30 23:10:44" },
-        { _chapters: [2, 3, 4], seq: 7,  user_id: "DJ1U51", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:05:12" },
-        { _chapters: [2, 3, 4], seq: 8,  user_id: "FJ1U53", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-01 00:08:45" },
+        { _chapters: [2, 3, 4], number: 1,  user_id: "CJ1U50", screen_id: "SC_001", target_id: "0101", accessed_at: "2026-11-25 18:12:04" },
+        { _chapters: [2, 3, 4], number: 2,  user_id: "CJ1U50", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-11-26 11:20:15" },
+        { _chapters: [2, 3, 4], number: 3,  user_id: "GJ1U54", screen_id: "SC_003", target_id: "0626", accessed_at: "2026-11-27 15:42:08" },
+        { _chapters: [2, 3, 4], number: 4,  user_id: "EJ1U52", screen_id: "SC_002", target_id: "0315", accessed_at: "2026-11-28 21:04:33" },
+        { _chapters: [2, 3, 4], number: 5,  user_id: "HJ1U55", screen_id: "SC_002", target_id: "0812", accessed_at: "2026-11-29 22:41:19" },
+        { _chapters: [2, 3, 4], number: 6,  user_id: "EJ1U52", screen_id: "SC_004", target_id: "0626", accessed_at: "2026-11-30 23:10:44" },
+        { _chapters: [2, 3, 4], number: 7,  user_id: "DJ1U51", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:05:12" },
+        { _chapters: [2, 3, 4], number: 8,  user_id: "FJ1U53", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-01 00:08:45" },
         // ↓ Chapter 3 以降で権限レベル上昇により可視化されるダッシャー(BJ1U49)のログ（00:xx:00 の分: 10, 50, 20, 00, 46, 18）
-        { _chapters: [   3, 4], seq: 9,  user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:10:00" },
-        { _chapters: [2, 3, 4], seq: 10, user_id: "IJ1U56", screen_id: "SC_003", target_id: "0626", accessed_at: "2026-12-01 00:14:22" },
-        { _chapters: [   3, 4], seq: 11, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:50:00" },
-        { _chapters: [2, 3, 4], seq: 12, user_id: "GJ1U54", screen_id: "SC_004", target_id: "1124", accessed_at: "2026-12-01 09:30:11" },
-        { _chapters: [   3, 4], seq: 13, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-02 00:20:00" },
-        { _chapters: [   3, 4], seq: 14, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-02 14:35:00" },
-        { _chapters: [2, 3, 4], seq: 15, user_id: "CJ1U50", screen_id: "SC_005", target_id: "0101", accessed_at: "2026-12-02 19:02:18" },
-        { _chapters: [   3, 4], seq: 16, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-03 00:00:00" },
-        { _chapters: [   3, 4], seq: 17, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-03 00:12:34" },
-        { _chapters: [   3, 4], seq: 18, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-03 00:46:00" },
-        { _chapters: [2, 3, 4], seq: 19, user_id: "GJ1U54", screen_id: "SC_003", target_id: "0315", accessed_at: "2026-12-03 20:15:40" },
-        { _chapters: [   3, 4], seq: 20, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-04 00:18:00" },
-        { _chapters: [   3, 4], seq: 21, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0315", accessed_at: "2026-12-04 00:33:00" }
+        { _chapters: [   3, 4], number: 9,  user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:10:00" },
+        { _chapters: [2, 3, 4], number: 10, user_id: "IJ1U56", screen_id: "SC_003", target_id: "0626", accessed_at: "2026-12-01 00:14:22" },
+        { _chapters: [   3, 4], number: 11, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-01 00:50:00" },
+        { _chapters: [2, 3, 4], number: 12, user_id: "GJ1U54", screen_id: "SC_004", target_id: "1124", accessed_at: "2026-12-01 09:30:11" },
+        { _chapters: [   3, 4], number: 13, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-02 00:20:00" },
+        { _chapters: [   3, 4], number: 14, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-02 14:35:00" },
+        { _chapters: [2, 3, 4], number: 15, user_id: "CJ1U50", screen_id: "SC_005", target_id: "0101", accessed_at: "2026-12-02 19:02:18" },
+        { _chapters: [   3, 4], number: 16, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-03 00:00:00" },
+        { _chapters: [   3, 4], number: 17, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0626", accessed_at: "2026-12-03 00:12:34" },
+        { _chapters: [   3, 4], number: 18, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-03 00:46:00" },
+        { _chapters: [2, 3, 4], number: 19, user_id: "GJ1U54", screen_id: "SC_003", target_id: "0315", accessed_at: "2026-12-03 20:15:40" },
+        { _chapters: [   3, 4], number: 20, user_id: "BJ1U49", screen_id: "SC_002", target_id: "0626", accessed_at: "2026-12-04 00:18:00" },
+        { _chapters: [   3, 4], number: 21, user_id: "BJ1U49", screen_id: "SC_001", target_id: "0315", accessed_at: "2026-12-04 00:33:00" }
       ]
     }
   };
 
   /**
-   * 管理用プロパティ（_始まり）を除外したレコードコピーを返す
+   * 管理用プロパティ（_始まり）を除外したレコードコピーを返す。
+   * 権限レベル上昇（テーブル初期公開チャプターより後）で見えるようになったレコードには
+   * 非列挙メタフラグ `__elevated = true` を付与する（SELECT結果のカラムには含まれない）。
    */
-  function stripMetaFields(row) {
+  function stripMetaFields(row, tableStartChapter) {
     const clean = {};
     Object.keys(row).forEach(key => {
       if (!key.startsWith("_")) {
         clean[key] = row[key];
       }
     });
+
+    let isElevated = false;
+    if (typeof row._elevated === "boolean") {
+      isElevated = row._elevated;
+    } else if (Array.isArray(row._chapters) && row._chapters.length > 0 && typeof tableStartChapter === "number") {
+      const rowStartChapter = Math.min.apply(null, row._chapters);
+      isElevated = rowStartChapter > tableStartChapter;
+    }
+
+    if (isElevated) {
+      Object.defineProperty(clean, "__elevated", {
+        value: true,
+        enumerable: false,
+        configurable: true
+      });
+    }
     return clean;
   }
 
@@ -182,9 +200,13 @@ window.SantaData = (function () {
         return;
       }
 
+      const tableStartChapter = Array.isArray(def.chapters) && def.chapters.length > 0
+        ? Math.min.apply(null, def.chapters)
+        : 1;
+
       const filteredRows = (def.rows || [])
         .filter(row => isRowVisibleInChapter(row, chapterNum))
-        .map(stripMetaFields);
+        .map(row => stripMetaFields(row, tableStartChapter));
 
       if (def.visibleInMenu) {
         tableSchemas[tableName] = def.schema;

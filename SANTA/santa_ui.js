@@ -7,6 +7,8 @@ window.SantaUI = (function () {
 
   const HISTORY_STORAGE_KEY = "SANTA QUERY";
   const MAX_HISTORY_COUNT = 10;
+  const CHAPTER4_REACHED_KEY = "SANTA_CHAPTER4_REACHED";
+  const SECRET_HINT_DOUBLE_TAP_MS = 450;
 
   /**
    * 専門用語ヒント対応表
@@ -67,6 +69,28 @@ window.SantaUI = (function () {
       key: "スナップショット",
       title: "用語ヒント：スナップショット",
       description: "ある時点のデータベースのバックアップのこと。"
+    }
+  ];
+
+  /**
+   * チャプター4到達後に有効になる隠しヒント対応表
+   * 各ヒントの内容（title / description）を自由に編集してください。
+   */
+  const SECRET_HINTS = [
+    {
+      key: "hint1",
+      title: "隠しヒント 1",
+      description: "（ここにヒント1のメッセージを入力してください）"
+    },
+    {
+      key: "hint2",
+      title: "隠しヒント 2",
+      description: "（ここにヒント2のメッセージを入力してください）"
+    },
+    {
+      key: "hint3",
+      title: "隠しヒント 3",
+      description: "（ここにヒント3のメッセージを入力してください）"
     }
   ];
 
@@ -425,6 +449,71 @@ window.SantaUI = (function () {
   }
 
   /* =========================================
+     3.6. チャプター4到達フラグ＆隠しヒント（ダブルタップ）
+     ========================================= */
+  function isChapter4Reached() {
+    try {
+      return localStorage.getItem(CHAPTER4_REACHED_KEY) === "true";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setChapter4Reached(reached) {
+    try {
+      localStorage.setItem(CHAPTER4_REACHED_KEY, reached ? "true" : "false");
+    } catch (_) {
+      // Storage制限時は無視
+    }
+  }
+
+  function openSecretHintModal(hintKey) {
+    if (!isChapter4Reached()) return;
+
+    closeAllMenus();
+    setupTermHintModalUI();
+
+    const targetKey = String(hintKey || "").trim().toLowerCase();
+    const entry = SECRET_HINTS.find(item => String(item.key).toLowerCase() === targetKey);
+    if (!entry) return;
+
+    const titleEl = document.getElementById("termHintModalTitle");
+    const bodyEl = document.getElementById("termHintModalBody");
+    const modal = document.getElementById("termHintModal");
+
+    if (titleEl) titleEl.textContent = entry.title || "ヒント";
+    if (bodyEl) bodyEl.textContent = entry.description || "";
+    if (modal) modal.classList.add("show");
+  }
+
+  function setupSecretHints() {
+    document.querySelectorAll("[data-secret-hint]").forEach(el => {
+      if (el.dataset.secretHintBound === "true") return;
+      el.dataset.secretHintBound = "true";
+
+      let lastTapTime = 0;
+
+      el.addEventListener("click", function (event) {
+        if (!isChapter4Reached()) return;
+
+        const now = Date.now();
+        if (now - lastTapTime <= SECRET_HINT_DOUBLE_TAP_MS) {
+          lastTapTime = 0;
+          event.preventDefault();
+          event.stopPropagation();
+          if (window.getSelection) {
+            const sel = window.getSelection();
+            if (sel && sel.removeAllRanges) sel.removeAllRanges();
+          }
+          openSecretHintModal(el.dataset.secretHint);
+        } else {
+          lastTapTime = now;
+        }
+      });
+    });
+  }
+
+  /* =========================================
      4. 開閉式SQLコンソール（案B）
      ========================================= */
   function setupSqlConsoleUI() {
@@ -661,7 +750,8 @@ window.SantaUI = (function () {
     html += `</tr></thead><tbody>`;
 
     rows.forEach(row => {
-      html += `<tr>`;
+      const rowClass = row && row.__elevated ? ' class="row-elevated"' : "";
+      html += `<tr${rowClass}>`;
       columns.forEach(col => {
         html += `<td>${escapeHtml(row[col])}</td>`;
       });
@@ -988,10 +1078,16 @@ window.SantaUI = (function () {
       return;
     }
 
+    // チャプター4到達時に到達フラグをTRUEにする
+    if (Number(currentConfig.chapter) >= 4) {
+      setChapter4Reached(true);
+    }
+
     document.addEventListener("click", closeAllMenus);
     renderTableDropdown();
     setupQueryHistoryUI();
     setupTermHintModalUI();
+    setupSecretHints();
     setupSqlConsoleUI();
     setupScrollReveal();
     startMatrix();
@@ -1000,6 +1096,9 @@ window.SantaUI = (function () {
   return {
     init,
     TERM_HINTS,
+    SECRET_HINTS,
+    isChapter4Reached,
+    setChapter4Reached,
     toggleMenu,
     openTableModal,
     closeTableModal,
@@ -1009,6 +1108,7 @@ window.SantaUI = (function () {
     pasteSelectedHistory,
     openTermHintModal,
     closeTermHintModal,
+    openSecretHintModal,
     openSqlConsole,
     closeSqlConsole,
     toggleSqlConsole,
