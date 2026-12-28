@@ -49,11 +49,14 @@
           target_id = '0626'
         and accessed_at like '2026-12-%'
         </p>
-      <p class="story-line scroll-reveal">「…妙ですね。スナップショットを照合したところ、プランサーが変更した直後の配送先データは、現在の登録内容（<span class="keyword">th</span>）とは異なる値でした。」</p>
-      <p class="story-line scroll-reveal">つまり、プランサーの操作の『さらに後』に、誰かがもう一度データを書き換えていることになる。</p>
-      <p class="story-line scroll-reveal">レインディア「ログを見たとき、あなたの方で何か気になったことはありませんでしたか？」</p>
-      <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">seq</span>（連番）が飛び飛びになっていて、いくつもの番号が抜け落ちていることをレインディアに伝えた。</p>
-      <p class="story-line scroll-reveal">レインディア「なるほど…！より高い権限で記録された操作ログが、権限レベル不足で非表示になっていたようです。ただいまあなたのアクセス権限レベルを引き上げました。もう一度 <span class="highlight">t_access_logs</span> を調査してください！」</p>
+        <div class="ai-speech scroll-reveal">
+          <p class="story-line scroll-reveal">スナップショットを照合したところ、プランサーは犯人ではないようです。</p>
+          <p class="story-line scroll-reveal">プランサーの操作の『さらに後』に、誰かがもう一度データを書き換えているようです。</p>
+          <p class="story-line scroll-reveal">レインディア「ログを見たとき、あなたの方で何か気になったことはありませんでしたか？」</p>
+          <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">seq</span>（連番）が飛び飛びになっていて、いくつもの番号が抜け落ちていることをレインディアに伝えた。</p>
+          <p class="story-line scroll-reveal">レインディア「なるほど…！より高い権限で記録された操作ログが、権限レベル不足で非表示になっていたようです。ただいまあなたのアクセス権限レベルを引き上げました。もう一度 <span class="highlight">t_access_logs</span> を調査してください！」</p>
+        </div>
+
     </div>
     <p class="mini_msg scroll-reveal">※権限レベル上昇により、抜け落ちていた seq のログが参照可能になっています。</p>
 
