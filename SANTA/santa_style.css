@@ -159,6 +159,11 @@ h2 {
   color: #ffff00;
 }
 
+/* 隠しヒント対象（見た目は通常テキストと同じ、スマホのダブルタップ拡大のみ防止） */
+[data-secret-hint] {
+  touch-action: manipulation;
+}
+
 .term-hint-body {
   background-color: #ffffff;
   color: #000000;
@@ -195,7 +200,7 @@ h2 {
 .win98-textarea,
 .win98-input {
   width: 100%;
-  background-color: #c0c0c0;
+  background-color: #ffffff;
   color: #000000;
   font-family: "Courier New", Consolas, monospace;
   font-size: 16px; /* iOSズーム防止 */
@@ -284,6 +289,18 @@ h2 {
 .result-table th {
   background-color: #003300;
   color: #ffffff;
+}
+
+/* 権限レベル上昇で新たに見えるようになったレコード（警告ストライプ背景） */
+.result-table tr.row-elevated td {
+  background-color: #000000;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #424200 0px,
+    #424200 8px,
+    #000000 8px,
+    #000000 16px
+  );
 }
 
 .row-count {
@@ -727,4 +744,30 @@ body.has-sql-console {
   margin-top: 10px;
   max-height: 26vh;
   overflow: auto;
+}
+
+.sql-sample {
+  background-color: #000000;
+  border: 1px solid #00aa00;
+  color: #00ff00;
+  padding: 10px 12px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 8px 0 18px;
+  white-space: pre;
+}
+
+.tegami {
+  background-color: #e5e5e5;
+  border: 2px solid #7c7c7c;
+  color: #010105;
+  padding: 10px 12px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 8px 0 18px;
+  white-space: pre;
 }

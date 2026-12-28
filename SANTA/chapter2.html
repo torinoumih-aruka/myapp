@@ -31,14 +31,13 @@
       SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV1] [PHASE: 2/4]
     </div>
 
-    <h1 class="scroll-reveal">==CHAPTER 2 : ACCESS LOG ANALYSIS==</h1>
+    <h1 class="scroll-reveal">=2章　アクセスログの解析=</h1>
     <div class="story-flow">
       <div class="ai-speech scroll-reveal">
         <p class="story-line scroll-reveal">やはり、改ざんされていますね。</p>
       </div>
-      <p class="story-line scroll-reveal">レインディアの照合結果によると、配送先ID『<span class="keyword">th</span>』はシステムに存在しない不正な値だった。データの改ざんによって、プレゼントが誤った場所へ配送されてしまっているようだ。</p>
+      <p class="story-line scroll-reveal">レインディアの照合結果によると、配送先ID『<span class="keyword">th</span>』はシステムに存在しない不正な値だった。データの改ざんによって、<span data-secret-hint="hint3">プレゼント</span>が誤った場所へ配送されてしまっているようだ。</p>
       <div class="ai-speech scroll-reveal">
-        <p class="story-line scroll-reveal">現在、被害拡大を防ぐためネットワーク遮断を講じており、あなたが使用しているログインID（<span class="keyword">AJ1U48</span>）の新たなアクセスログは記録されない状態になっている。</p>
         <p class="story-line scroll-reveal">早速、アクセスログテーブル（<span class="highlight">t_access_logs</span>）を確認して、誰がデータを改ざんしたのか絞り込んでいきましょう。</p>
       </div>
     </div>
@@ -51,10 +50,13 @@
     </div>
 
     <section id="introAfterSection" class="chapter-step locked">
+
+      <p class="story-line scroll-reveal">さすがアクセスログだけあって、さっき調べたテーブルと違ってデータ量が多い。</p>
+
       <div class="ai-speech scroll-reveal">
         <p class="story-line scroll-reveal">データ量が多くて、このままでは調査がしづらいですね。ここからはデータを絞り込んで確認していきましょう。</p>
       </div>
-      <p class="story-line scroll-reveal">seqの番号が飛んでいる点が気になりつつも、あなたは調査を進めることにした。</p>
+      <p class="story-line scroll-reveal">numberの番号が飛んでいる点が気になりつつも、あなたは調査を進めることにした。</p>
 
 <!-- 調査を進めるボタン配置 -->
       <div class="scroll-reveal" style="margin: 14px 0 6px;">
@@ -67,18 +69,19 @@
          ===================================== -->    
     <section id="phase1Section" class="chapter-step locked">
 
-      <h2 class="scroll-reveal">#2.受取人ID「0626」のアクセスログを確認しよう</h2>
+      <h2 class="scroll-reveal">#2-1.受取人ID「0626」のアクセスログを確認しよう</h2>
       <p class="step_msg scroll-reveal">/* 画面上部「Query History」やSQL端末の「履歴」では、過去10件の実行SQLが保存されていて、SQLを貼り付けることができます。有効活用しましょう。*/</p>
 
       <div class="story-flow">
         <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">被害を受けたのは、あなたのID「0626」です。<br>アクセスログはデータ量が多いので<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('WHERE', event)">WHERE</a>を使用してデータを絞り込みましょう。</p>          
-          <p class="story-line scroll-reveal">受取人IDの項目名はtarget_idです。あなたのIDは0626なので<span class="keyword">target_id = '0626'</span>とWHERE条件を書けば絞り込めると思います。</p>
+          <p class="story-line scroll-reveal">データ量が多いので<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('WHERE', event)">WHERE</a>を使用してデータを絞り込みましょう。</p>          
+          <p class="story-line scroll-reveal">アクセスログには受取人ID(target_id)という項目があるので、<span class="keyword">target_id = '0626'</span>とWHERE条件を書けば絞り込めると思います。</p>
         </div>
       </div>
 
       <div class="scroll-reveal">
-        <p class="step_msg">/* accessed_at target_id = '0626' で t_access_logs を検索しよう */</p>
+        <p class="step_msg">/* 
+          target_id = '0626' で t_access_logs を検索しよう */</p>
         <div class="sql-launch-hint">
           <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
         </div>
@@ -92,7 +95,7 @@
 
         <div id="clearBox1" class="success_msg">
           <div>&gt; 6 LOGS FOUND FOR TARGET 0626.</div>
-          <div>6件ヒットしましたね。ただ、少し古いログも含まれているようです。さらに時期で絞り込んでみましょう。</div>
+          <div>6件ヒットしましたね。ただ、少し古いログも含まれているようです。さらに日時で絞り込んでみましょう。</div>
           <div class="scroll-cue">▼ 次の絞り込み手順が解放されました。下へスクロールしてください</div>
         </div>
       </div>
@@ -108,7 +111,7 @@
 
       <div class="story-flow">
         <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">改ざんが起きたのは12月に入ってからという事が分かっています。 <span class="keyword">2026-12-01</span> のアクセスが怪しいようです。<br>先ほどの条件に <span class="keyword">accessed_at like '2026-12-01%'</span> を追加して絞り込んでみましょう。</p>
+          <p class="story-line scroll-reveal">改ざんが起きたのは<span class="keyword">2026年12月</span>に入ってからという事が分かっています。<br>先ほどのSQLに更に条件 <span class="keyword">accessed_at like '2026-12-01%'</span> を追加して絞り込んでみましょう。</p>
           <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('AND', event)">AND</a>で条件をつなげ、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('LIKE', event)">LIKE</a> <a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('演算子', event)">演算子</a>を使って期間の絞り込みを追加しましょう。</p>
         </div>
       </div>
@@ -147,7 +150,7 @@
           <p class="story-line scroll-reveal">次は、実際にデータを書き換えられる『<span class="highlight">受取人情報変更画面</span>』を操作したユーザで絞り込んでみましょう。</p>
           <p class="story-line scroll-reveal">受取人情報変更画面の画面IDをハッキリさせておく必要があるので、画面マスター（<span class="highlight">m_screen</span>）を調べて、受取人情報変更画面のIDを調べましょう。</p>
           <p class="story-line scroll-reveal">ユーザIDに対応する名前を調べるときは、ユーザマスター（<span class="highlight">m_users</span>）をチェックしましょう。</p>       
-          <p class="story-line scroll-reveal">target_id=0626のデータの中で、12月1日以降のログの中で、受取人情報変更画面を操作している人が一人だけいるはずです。その人の名前を回答してください。</p>
+          <p class="story-line scroll-reveal">target_id='0626'のデータの中で、12月1日以降のログの中で、受取人情報変更画面を操作している人が一人だけいるはずです。その人の名前を回答してください。</p>
         </div>
       </div>
 

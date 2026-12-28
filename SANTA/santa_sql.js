@@ -293,7 +293,18 @@ window.SantaSQL = (function () {
       };
     }
 
-    let rows = db[tableName].map(row => ({ ...row }));
+    function copyRowMeta(target, source) {
+      if (source && source.__elevated) {
+        Object.defineProperty(target, "__elevated", {
+          value: true,
+          enumerable: false,
+          configurable: true
+        });
+      }
+      return target;
+    }
+
+    let rows = db[tableName].map(row => copyRowMeta({ ...row }, row));
     const validCols = rows.length > 0 ? Object.keys(rows[0]) : [];
 
     try {
@@ -415,7 +426,7 @@ window.SantaSQL = (function () {
           parsedItems.forEach(item => {
             out[item.alias] = evaluateExpr(item.expr, row, validCols, decodeTables, dbaDecodeTables);
           });
-          return out;
+          return copyRowMeta(out, row);
         });
 
         if (rows.length === 0 && db[tableName].length > 0) {

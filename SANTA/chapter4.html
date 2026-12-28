@@ -6,17 +6,14 @@
   <title>S.A.N.T.A. System - Chapter 4 (FINAL)</title>
   <link rel="stylesheet" href="santa_style.css">
   <style>
-    .sql-sample {
-      background-color: #000000;
-      border: 1px solid #00aa00;
-      color: #00ff00;
-      padding: 10px 12px;
-      font-family: "Courier New", Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.5;
-      overflow-x: auto;
-      margin: 8px 0 18px;
-      white-space: pre;
+    .tegami {
+      opacity: 0;
+      visibility: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
+      will-change: opacity;
     }
   </style>
 </head>
@@ -45,8 +42,29 @@
       SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV3 MAX] [PHASE: 4/4 FINAL]
     </div>
 
-    <h1 class="scroll-reveal">==CHAPTER 4 : FINAL CLUE==</h1>
+    <h1 class="scroll-reveal">=最終章　アクセス日時のナゾ=</h1>
     <div class="story-flow">
+
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">ダッシャーのアクセスログには、ある規則性があります。<span class="highlight">午前0時</span>の<span class="highlight"></span>0秒ぴったり</span>のログをいくつも残しています。</p>
+        <p class="story-line scroll-reveal">まるで、ダッシャーが意図的にその時刻を狙ってログを出力しているかのように見えます。</p>
+      </div>
+
+      <p class="story-line scroll-reveal">レインディアが言うには、ダッシャーはお調子者ではあるものの、根はいい人らしい。</p>
+
+    <pre class="tegami">あなたのプレゼントを隠したのは私です。
+レインディアの力を借りて、私にたどり着けたことは褒めてあげよう。
+これが最後の問題。
+これは私からあなたへの挑戦状です。
+私の隠した４つの短い言葉。４つの言葉を組み合わせて、
+プレゼントを探してみてください。
+
+今までのページにもメッセージを３つ隠しておきました。
+隠したメッセージが見たければ、全てのページに登場する
+５文字の言葉を２回タップしてごらん。
+
+ダッシャー</pre>
+
       <p class="story-line scroll-reveal">レインディア「アクセスログを詳しく分析したところ、ダッシャー（<span class="keyword">BJ1U49</span>）は<span class="highlight">午前0時の0秒ぴったり</span>の操作ログをいくつも残していることがわかりました。」</p>
       <p class="story-line scroll-reveal">「偶然とは思えません。ダッシャーが意図的にその時刻を狙ってログを出力し、何かメッセージを隠しているように見えます。」</p>
       <p class="story-line scroll-reveal">「まずは次のSQLで、ダッシャーが残した不自然なアクセス日時を抽出してみましょう。」</p>
@@ -148,6 +166,35 @@ order by accessed_at asc</pre>
         }
       ]
     });
+
+    // 2分毎（偶数分の0秒〜2秒）にのみ2秒かけて0%→100%表示する時限ギミック
+    (function initTegamiGimmick() {
+      const tegamiEl = document.querySelector(".tegami");
+      if (!tegamiEl) return;
+
+      ["copy", "cut", "selectstart", "contextmenu"].forEach(ev => {
+        tegamiEl.addEventListener(ev, e => e.preventDefault());
+      });
+
+      function updateTegami() {
+        const now = new Date();
+        const minutes = now.getMinutes();
+        const elapsedMs = now.getSeconds() * 1000 + now.getMilliseconds();
+
+        if (minutes % 2 === 0 && elapsedMs < 2000) {
+          const opacity = Math.min(1, Math.max(0, elapsedMs / 2000));
+          tegamiEl.style.visibility = "visible";
+          tegamiEl.style.opacity = opacity.toFixed(3);
+        } else {
+          tegamiEl.style.opacity = "0";
+          tegamiEl.style.visibility = "hidden";
+        }
+
+        window.requestAnimationFrame(updateTegami);
+      }
+
+      updateTegami();
+    })();
   </script>
 </body>
 </html>
