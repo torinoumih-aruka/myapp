@@ -43,10 +43,29 @@
       </div>
     </div>
 
+    <p class="story-line scroll-reveal">あなたは、"select * from t_access_logs" とSQLを入力し、アクセスログテーブルのデータを確認した。</p>
+
+<!-- SQL端末開くボタン配置 -->
+    <div class="sql-launch-hint scroll-reveal">
+      <button type="button" id="introSqlBtn" class="win98-btn sql-inline-btn" onclick="openIntroSqlConsole()">[&gt;_] SQL端末を開く</button>
+    </div>
+
+    <section id="introAfterSection" class="chapter-step locked">
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">データ量が多くて、このままでは調査がしづらいですね。ここからはデータを絞り込んで確認していきましょう。</p>
+      </div>
+      <p class="story-line scroll-reveal">seqの番号が飛んでいる点が気になりつつも、あなたは調査を進めることにした。</p>
+
+<!-- 調査を進めるボタン配置 -->
+      <div class="scroll-reveal" style="margin: 14px 0 6px;">
+        <button type="button" id="proceedStep1Btn" class="win98-btn" onclick="SantaUI.unlockSection('phase1Section', 'proceedStep1Btn')">調査を進める</button>
+      </div>
+    </section>
+
     <!-- =====================================
          Step 1（時期と受取人IDによる絞り込み）
          ===================================== -->    
-    <section id="phase1Section" class="chapter-step unlocked">
+    <section id="phase1Section" class="chapter-step locked">
 
       <h2 class="scroll-reveal">#2.受取人ID「0626」のアクセスログを確認しよう</h2>
       <p class="step_msg scroll-reveal">/* 画面上部「Query History」やSQL端末の「履歴」では、過去10件の実行SQLが保存されていて、SQLを貼り付けることができます。有効活用しましょう。*/</p>
@@ -138,14 +157,14 @@
 
       <div class="answer-box scroll-reveal">
         <p class="step_msg">/* step3 特定した犯人の名前（カタカナ）を回答に入力しよう */</p>
-        <input type="text" id="answerInput3" class="win98-input" placeholder="犯人の名前を入力（例：ルドルフ）">
+        <input type="text" id="answerInput3" class="win98-input" placeholder="犯人の名前を入力">
         <p id="answerError3" class="error_msg"></p>
         <button type="button" id="answerBtn3" class="win98-btn" onclick="SantaUI.checkAnswer('step3')">回答を送信</button>
 
         <div id="clearBox3" class="success_msg">
           <div>&gt; TARGET IDENTIFIED : DJ1U51 (プランサー)</div>
           <div>間違いないですね…『プランサー』が受取人情報変更画面からあなたのデータを操作しています。</div>
-          <div>すぐにプランサーの操作前後のスナップショットを確認してみましょう。</div>
+          <div>すぐにプランサーの操作前後の<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('スナップショット', event)">スナップショット</a>を確認してみます。</div>
           <div style="margin-top: 12px;">
             <a id="nextChapterLink" href="chapter3.html?key=%E3%83%97%E3%83%A9%E3%83%B3%E3%82%B5%E3%83%BC" class="win98-btn">Chapter 3 へ進む &gt;&gt;</a>
           </div>
@@ -181,6 +200,25 @@
   <script src="santa_sql.js"></script>
   <script src="santa_ui.js"></script>
   <script>
+    let introLogsChecked = false;
+
+    function openIntroSqlConsole() {
+      if (introLogsChecked) {
+        SantaUI.openSqlConsole({ presetSql: "select * from t_access_logs" });
+        return;
+      }
+
+      SantaUI.openSqlConsole({
+        presetSql: "select * from t_access_logs",
+        lockUntilResultScrollEnd: true,
+        confirmMessage: "データの確認は終わりましたか？「はい」を押すと、物語が先に進みます。",
+        unlockSectionId: "introAfterSection",
+        onConfirm: function () {
+          introLogsChecked = true;
+        }
+      });
+    }
+
     SantaUI.init({
       chapter: 2,
       requiredKey: "th",

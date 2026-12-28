@@ -57,12 +57,23 @@ window.SantaUI = (function () {
       key: "ORDER BY",
       title: "用語ヒント：ORDER BY",
       description: "SELECT命令をする際に、データの表示順を指定するための命令です。文法はSELECT文の末尾に「ORDER BY 項目名1[,項目名2]」。例えば、select * from t_presents where target_id = '0626' order by updated_atと書くと、target_idが0626だけで絞り込まれたデータがupdated_atの昇順で表示されます。"
+    },
+    {
+      key: "マスター",
+      title: "用語ヒント：マスター",
+      description: "テーブルに登録するデータのうち、一元管理したい情報を集中管理しているテーブルをマスターと呼びます。このシステムでは、テーブル名が「m_」からはじまるものをマスターと呼んでいます。"
+    },
+    {
+      key: "スナップショット",
+      title: "用語ヒント：スナップショット",
+      description: "ある時点のデータベースのバックアップのこと。"
     }
   ];
 
   let selectedHistoryIndex = -1;
   let scrollRevealTicking = false;
   let scrollRevealInitialized = false;
+  let sqlConsoleLockState = null;
 
   let currentConfig = {
     chapter: null,
@@ -445,7 +456,7 @@ window.SantaUI = (function () {
         <div class="sql-drawer-window">
           <div class="sql-drawer-titlebar">
             <span>SQL Terminal - S.A.N.T.A. Query Executor</span>
-            <button type="button" class="win95-close-btn" title="閉じる" onclick="SantaUI.closeSqlConsole()">▼</button>
+            <button type="button" id="sqlDrawerCloseTopBtn" class="win95-close-btn" title="閉じる" onclick="SantaUI.closeSqlConsole()">▼</button>
           </div>
           <div class="sql-drawer-body">
             <textarea id="sqlInput" class="win98-textarea" placeholder="${escapeHtml(currentConfig.sqlPlaceholder || "")}"></textarea>
@@ -454,7 +465,7 @@ window.SantaUI = (function () {
               <button type="button" class="win98-btn" onclick="SantaUI.executeSQL()">SQL実行</button>
               <button type="button" class="win98-btn" onclick="SantaUI.clearSqlInput()">クリア</button>
               <button type="button" class="win98-btn" onclick="SantaUI.openHistoryModal(event)">履歴</button>
-              <button type="button" class="win98-btn" onclick="SantaUI.closeSqlConsole()">閉じる</button>
+              <button type="button" id="sqlDrawerCloseBtn" class="win98-btn" onclick="SantaUI.closeSqlConsole()">閉じる</button>
             </div>
             <div id="resultArea" class="result-wrapper"></div>
           </div>
@@ -474,15 +485,125 @@ window.SantaUI = (function () {
     if (statusEl) statusEl.textContent = text;
   }
 
-  function openSqlConsole() {
+  function setSqlCloseButtonsDisabled(disabled) {
+    ["sqlDrawerCloseTopBtn", "sqlDrawerCloseBtn", "sqlDockToggleBtn"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = Boolean(disabled);
+    });
+  }
+
+  function unlockSqlConsoleClose() {
+    if (sqlConsoleLockState && sqlConsoleLockState.cleanupScroll) {
+      sqlConsoleLockState.cleanupScroll();
+    }
+    sqlConsoleLockState = null;
+    setSqlCloseButtonsDisabled(false);
+  }
+
+  function attachResultScrollConfirm(resultArea) {
+    if (!sqlConsoleLockState || !resultArea) return;
+
+    if (sqlConsoleLockState.cleanupScroll) {
+      sqlConsoleLockState.cleanupScroll();
+      sqlConsoleLockState.cleanupScroll = null;
+    }
+
+    const state = sqlConsoleLockState;
+    state.promptOpen = false;
+    state.requireScrollUpFirst = false;
+    resultArea.scrollTop = 0;
+
+    function triggerConfirm() {
+      if (!sqlConsoleLockState || sqlConsoleLockState !== state || state.promptOpen) return;
+      state.promptOpen = true;
+
+      window.setTimeout(function () {
+        if (!sqlConsoleLockState || sqlConsoleLockState !== state) return;
+        const msg = state.confirmMessage || "データの確認は終わりましたか？「はい」を押すと、物語が先に進みます。";
+        const ok = window.confirm(msg);
+        state.promptOpen = false;
+
+        if (ok) {
+          const onConfirm = state.onConfirm;
+          const unlockId = state.unlockSectionId;
+          unlockSqlConsoleClose();
+          closeSqlConsole(true);
+          if (unlockId) {
+            unlockSection(unlockId);
+          }
+          if (typeof onConfirm === "function") {
+            onConfirm();
+          }
+        } else {
+          // キャンセル時は少し上へ戻してから再度末端へ達したときに再確認する
+          state.requireScrollUpFirst = true;
+        }
+      }, 80);
+    }
+
+    function onResultScroll() {
+      if (!sqlConsoleLockState || sqlConsoleLockState !== state || state.promptOpen) return;
+
+      const distanceToBottom = resultArea.scrollHeight - (resultArea.scrollTop + resultArea.clientHeight);
+      if (state.requireScrollUpFirst) {
+        if (distanceToBottom > 24) {
+          state.requireScrollUpFirst = false;
+        }
+        return;
+      }
+
+      if (distanceToBottom <= 6) {
+        triggerConfirm();
+      }
+    }
+
+    resultArea.addEventListener("scroll", onResultScroll, { passive: true });
+    state.cleanupScroll = function () {
+      resultArea.removeEventListener("scroll", onResultScroll);
+    };
+
+    // 結果がスクロール不要なほど短い画面サイズの場合は描画直後に確認を出す
+    window.requestAnimationFrame(function () {
+      if (!sqlConsoleLockState || sqlConsoleLockState !== state) return;
+      if (resultArea.scrollHeight <= resultArea.clientHeight + 2) {
+        triggerConfirm();
+      }
+    });
+  }
+
+  function openSqlConsole(options) {
     const drawer = document.getElementById("sqlDrawer");
     if (!drawer) return;
+
+    const opts = options || {};
+    if (typeof opts.presetSql === "string") {
+      const textarea = document.getElementById("sqlInput");
+      if (textarea) textarea.value = opts.presetSql;
+    }
+
+    if (opts.lockUntilResultScrollEnd) {
+      unlockSqlConsoleClose();
+      sqlConsoleLockState = {
+        confirmMessage: opts.confirmMessage || "データの確認は終わりましたか？「はい」を押すと、物語が先に進みます。",
+        unlockSectionId: opts.unlockSectionId || null,
+        onConfirm: typeof opts.onConfirm === "function" ? opts.onConfirm : null,
+        cleanupScroll: null,
+        promptOpen: false,
+        requireScrollUpFirst: false
+      };
+      setSqlCloseButtonsDisabled(true);
+      setSqlDockStatus("SQL: 結果を最後まで確認してください");
+    }
+
     drawer.classList.add("open");
     const btn = document.getElementById("sqlDockToggleBtn");
     if (btn) btn.innerHTML = "<span>[&gt;_] SQL端末を閉じる</span>";
   }
 
-  function closeSqlConsole() {
+  function closeSqlConsole(force) {
+    if (sqlConsoleLockState && !force) {
+      return;
+    }
     const drawer = document.getElementById("sqlDrawer");
     if (!drawer) return;
     drawer.classList.remove("open");
@@ -577,6 +698,27 @@ window.SantaUI = (function () {
     saveQueryHistory(rawInput);
     renderResultTable(res.columns, res.rows);
     setSqlDockStatus(`SQL: ${res.rows.length} row(s)`);
+
+    if (sqlConsoleLockState && res.rows.length > 0) {
+      attachResultScrollConfirm(resultArea);
+    }
+  }
+
+  function unlockSection(sectionId, triggerBtnId) {
+    if (triggerBtnId) {
+      const btn = document.getElementById(triggerBtnId);
+      if (btn) btn.disabled = true;
+    }
+
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+
+    section.classList.remove("locked");
+    section.classList.add("unlocked");
+    window.requestAnimationFrame(function () {
+      updateScrollReveal(false);
+    });
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* =========================================
@@ -873,6 +1015,7 @@ window.SantaUI = (function () {
     clearSqlInput,
     executeSQL,
     checkAnswer,
+    unlockSection,
     refreshScrollReveal: updateScrollReveal
   };
 })();
