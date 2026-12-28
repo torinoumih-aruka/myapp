@@ -79,18 +79,18 @@ window.SantaUI = (function () {
   const SECRET_HINTS = [
     {
       key: "hint1",
-      title: "隠しヒント 1",
-      description: "（ここにヒント1のメッセージを入力してください）"
+      title: "ダッシャーのヒント１",
+      description: "SELECTした結果を縦読み"
     },
     {
       key: "hint2",
-      title: "隠しヒント 2",
-      description: "（ここにヒント2のメッセージを入力してください）"
+      title: "ダッシャーのヒント２",
+      description: "五十音表が必要"
     },
     {
       key: "hint3",
-      title: "隠しヒント 3",
-      description: "（ここにヒント3のメッセージを入力してください）"
+      title: "ダッシャーのヒント３",
+      description: ""
     }
   ];
 

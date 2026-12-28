@@ -53,11 +53,15 @@
       <p class="story-line scroll-reveal">レインディアが言うには、ダッシャーはお調子者ではあるものの、根はいい人らしい。</p>
 
     <pre class="tegami">あなたのプレゼントを隠したのは私です。
-レインディアの力を借りて、私にたどり着けたことは褒めてあげよう。
+レインディアの力を借りて、ここまでたどり着けたことは
+褒めてあげましょう。
+
 これが最後の問題。
 これは私からあなたへの挑戦状です。
-私の隠した４つの短い言葉。４つの言葉を組み合わせて、
-プレゼントを探してみてください。
+
+２つのテーブルに２つずつ、言葉を隠しました。
+全部で４つの言葉を組み合わせて、
+プレゼントを探しあててください。
 
 今までのページにもメッセージを３つ隠しておきました。
 隠したメッセージが見たければ、全てのページに登場する
@@ -167,7 +171,7 @@ order by accessed_at asc</pre>
       ]
     });
 
-    // 2分毎（偶数分の0秒〜2秒）にのみ2秒かけて0%→100%表示する時限ギミック
+    // 2分毎（偶数分の0秒〜3秒）に1.5秒かけて0→0.9、続く1.5秒で0.9→0へ変化する時限ギミック
     (function initTegamiGimmick() {
       const tegamiEl = document.querySelector(".tegami");
       if (!tegamiEl) return;
@@ -176,13 +180,23 @@ order by accessed_at asc</pre>
         tegamiEl.addEventListener(ev, e => e.preventDefault());
       });
 
+      const HALF_MS = 1500;
+      const TOTAL_MS = 3000;
+      const MAX_OPACITY = 0.9;
+
       function updateTegami() {
         const now = new Date();
         const minutes = now.getMinutes();
         const elapsedMs = now.getSeconds() * 1000 + now.getMilliseconds();
 
-        if (minutes % 2 === 0 && elapsedMs < 2000) {
-          const opacity = Math.min(1, Math.max(0, elapsedMs / 2000));
+        if (minutes % 2 === 0 && elapsedMs < TOTAL_MS) {
+          let opacity;
+          if (elapsedMs <= HALF_MS) {
+            opacity = (elapsedMs / HALF_MS) * MAX_OPACITY;
+          } else {
+            opacity = ((TOTAL_MS - elapsedMs) / HALF_MS) * MAX_OPACITY;
+          }
+          opacity = Math.min(MAX_OPACITY, Math.max(0, opacity));
           tegamiEl.style.visibility = "visible";
           tegamiEl.style.opacity = opacity.toFixed(3);
         } else {
