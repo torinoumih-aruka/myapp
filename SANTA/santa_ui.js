@@ -90,8 +90,18 @@ window.SantaUI = (function () {
     {
       key: "hint3",
       title: "ダッシャーのヒント３",
-      description: ""
-    }
+      description: "keywordがキーワード"
+    },
+    {
+      key: "hint4",
+      title: "ダッシャーのヒント４",
+      description: "select\n  left(right(accessed_at,5),2) as keyword\nfrom\n  t_access_logs\nwhere\n  user_id = 'BJ1U49'\nand accessed_at like '%00:%'\nand accessed_at like '%:00'\nand target_id = '0626'\norder by\n  accessed_at asc"
+    },
+    {
+      key: "hint5",
+      title: "ダッシャーのヒント５",
+      description: "select\n  recipient_id\n  ,updated_at\n  ,location_id as keyword\nfrom\n  t_presents\nwhere\n  recipient_id = '0626'\norder by\n  updated_at"
+    },
   ];
 
   let selectedHistoryIndex = -1;
