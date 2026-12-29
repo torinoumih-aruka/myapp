@@ -42,17 +42,41 @@
       SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV3 MAX] [PHASE: 4/4 FINAL]
     </div>
 
-    <h1 class="scroll-reveal">=最終章　アクセス日時のナゾ=</h1>
+    <h1 class="scroll-reveal">=最終章　プレゼントのありか=</h1>
     <div class="story-flow">
 
+      <p class="story-line scroll-reveal">レインディアが言うには、ダッシャーはお調子者ではあるものの、悪い人ではないそうだ。<br>クリスマスを過ぎて閑散期に入るためS.A.N.T.Aシステムを使った壮大な謎解きゲームを仕掛けているようだ。</p>
+      <p class="story-line scroll-reveal">あなたは、ダッシャーの作った２つの謎を解いて、<span data-secret-hint="hint5">プレゼント</span>のありかを特定する。</p>
+
       <div class="ai-speech scroll-reveal">
-        <p class="story-line scroll-reveal">ダッシャーのアクセスログには、ある規則性があります。<span class="highlight">午前0時</span>の<span class="highlight"></span>0秒ぴったり</span>のログをいくつも残しています。</p>
-        <p class="story-line scroll-reveal">まるで、ダッシャーが意図的にその時刻を狙ってログを出力しているかのように見えます。</p>
+        <p class="story-line scroll-reveal">必須ではありませんが、いくつかSQLのテクニックを教えます。</p>
+        <p class="story-line scroll-reveal">ORDER BYを使うとデータの出力順を変更することができます。机上でデータの並び順を変えても構いませんが、良ければ使ってみてください。</p>
+        <p class="story-line scroll-reveal">DECODE関数を使うとマスターデータの変換を行ってくれます。</p>
+        <p class="story-line scroll-reveal">LEFT関数/RIGHT関数を使うと任意の桁で文字を切り取ることができます。</p>
       </div>
 
-      <p class="story-line scroll-reveal">レインディアが言うには、ダッシャーはお調子者ではあるものの、根はいい人らしい。</p>
+      <h2 class="scroll-reveal">#4-1 t_access_logsのナゾ</h2>
 
-    <pre class="tegami">あなたのプレゼントを隠したのは私です。
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">ダッシャーのアクセスログには、ある規則性があります。<span class="highlight">午前0時</span>の<span class="highlight">0秒</span>ぴったりのログをいくつも残しています。</p>
+        <p class="story-line scroll-reveal">まるで、ダッシャーが意図的にその時刻を狙ってログを出力しているかのように見えます。</p>
+        <p class="story-line scroll-reveal">その時間ぴったりなログだけを時間順に並べてみることができるといいのですが…</p>
+      </div>
+
+      <h2 class="scroll-reveal">#4-2 t_presentsのナゾ</h2>
+
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">t_presentsテーブルに対しても<span class="highlight">権限レベルを上げている</span>ので、今までよりも多くのデータが表示されるようになりました。</p>
+        <p class="story-line scroll-reveal">日時順に並べて出力することができると何か分かるかもしれません</p>
+      </div>
+
+      <div class="scroll-reveal">
+        <div class="sql-launch-hint">
+          <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
+        </div>
+      </div>
+
+      <pre class="tegami">あなたのプレゼントを隠したのは私です。
 レインディアの力を借りて、ここまでたどり着けたことは
 褒めてあげましょう。
 
@@ -63,60 +87,13 @@
 全部で４つの言葉を組み合わせて、
 プレゼントを探しあててください。
 
-今までのページにもメッセージを３つ隠しておきました。
+今までのページにもメッセージを５つ隠しておきました。
 隠したメッセージが見たければ、全てのページに登場する
 ５文字の言葉を２回タップしてごらん。
 
 ダッシャー</pre>
-
-      <p class="story-line scroll-reveal">レインディア「アクセスログを詳しく分析したところ、ダッシャー（<span class="keyword">BJ1U49</span>）は<span class="highlight">午前0時の0秒ぴったり</span>の操作ログをいくつも残していることがわかりました。」</p>
-      <p class="story-line scroll-reveal">「偶然とは思えません。ダッシャーが意図的にその時刻を狙ってログを出力し、何かメッセージを隠しているように見えます。」</p>
-      <p class="story-line scroll-reveal">「まずは次のSQLで、ダッシャーが残した不自然なアクセス日時を抽出してみましょう。」</p>
     </div>
 
-    <pre class="sql-sample scroll-reveal">select
-  accessed_at
-from t_access_logs
-where
-  user_id = 'BJ1U49'
-  and accessed_at like '%00:%'
-  and accessed_at like '%:00'
-  and target_id = '0626'
-order by accessed_at asc</pre>
-
-    <div class="story-flow">
-      <p class="story-line scroll-reveal">「さらに、<span class="highlight">t_presents</span> に対しても権限レベルを引き上げたので、これまで見えていなかったデータが増えているはずです。」</p>
-      <p class="story-line scroll-reveal">「ダッシャーは『日時』に強いこだわりがあるようです。<span class="highlight">t_access_logs</span>（分の部分：<span class="keyword">left(right(accessed_at, 5), 2)</span>）と、<span class="highlight">t_presents</span>（<span class="keyword">order by updated_at asc</span>）の2つのテーブルから、それぞれ2つずつキーワードを探し出し、プレゼントの在り処を特定しましょう！」</p>
-    </div>
-
-    <h2 class="scroll-reveal">[Chapter.4] 4つのキーワードから隠し場所を特定せよ</h2>
-
-    <div class="scroll-reveal">
-      <p class="step_msg">/* step1 2つのテーブル（t_access_logs / t_presents）をSQLで調査しよう */</p>
-      <p class="mini_msg">※ヒント1: t_access_logs は left(right(accessed_at, 5), 2) で「分」だけを取り出せます。</p>
-      <p class="mini_msg">※ヒント2: t_presents は recipient_id = '0626' を updated_at の昇順で並べてみましょう。</p>
-      <div class="sql-launch-hint">
-        <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
-      </div>
-    </div>
-
-    <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 4つのキーワードから特定したプレゼントの隠し場所を入力しよう */</p>
-      <input type="text" id="answerInput" class="win98-input" placeholder="プレゼントの隠し場所を入力">
-      <p id="answerError" class="error_msg"></p>
-      <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">最終回答を送信</button>
-
-      <div id="clearBox" class="success_msg">
-        <div>&gt; SYSTEM RESTORED. ALL MISSIONS COMPLETED!</div>
-        <div style="margin-top: 8px; color: #00ffff; font-weight: bold;">
-          おめでとうございます！犯人の特定と、プレゼントの隠し場所の解読が完了しました。
-        </div>
-        <div style="margin-top: 6px;">
-          さあ、今すぐ現実世界でプレゼントを探しに行きましょう！<br>
-          メリークリスマス！
-        </div>
-      </div>
-    </div>
   </main>
 
   <div id="tableModal" class="modal-overlay" onclick="SantaUI.closeModalOnOverlay(event)">
@@ -149,7 +126,7 @@ order by accessed_at asc</pre>
     SantaUI.init({
       chapter: 4,
       requiredKey: "ダッシャー",
-      sqlPlaceholder: "例: select left(right(accessed_at, 5), 2) as mm from t_access_logs where user_id = 'BJ1U49' and accessed_at like '%00:%' and accessed_at like '%:00' and target_id = '0626' order by accessed_at asc",
+      sqlPlaceholder: "",
       steps: [
         {
           id: "step1",
@@ -166,7 +143,7 @@ order by accessed_at asc</pre>
             "アオイハコ",
             "あおいはこ"
           ],
-          errorMsg: "ERROR: 回答が一致しません。2つのテーブルから導き出される4つのキーワードを確認してください。"
+          errorMsg: "ERROR: 回答が一致しません。"
         }
       ]
     });
