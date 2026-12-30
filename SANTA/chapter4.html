@@ -39,20 +39,29 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV3 MAX] [PHASE: 4/4 FINAL]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph]
     </div>
 
-    <h1 class="scroll-reveal">=最終章　プレゼントのありか=</h1>
+    <h1 class="scroll-reveal">=最終章 プレゼントのありか=</h1>
     <div class="story-flow">
 
-      <p class="story-line scroll-reveal">レインディアが言うには、ダッシャーはお調子者ではあるものの、悪い人ではないそうだ。<br>クリスマスを過ぎて閑散期に入るためS.A.N.T.Aシステムを使った壮大な謎解きゲームを仕掛けているようだ。</p>
-      <p class="story-line scroll-reveal">あなたは、ダッシャーの作った２つの謎を解いて、<span data-secret-hint="hint5">プレゼント</span>のありかを特定する。</p>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">ダッシャーが何でこんなことをしたのか分かりました。</p>
+      </div>
+
+      <p class="story-line scroll-reveal">レインディア曰く、S.A.N.T.Aシステムを使った壮大な謎解きゲームはダッシャーのしわざらしい。<br>クリスマスを過ぎて閑散期に入るこのタイミングなら、S.A.N.T.Aシステムのデータを改ざんしても問題ないと思ったようだ。</p>
+
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">ダッシャーには、<span class="highlight">サンタクロース様</span>からきつく叱っていただきます。</p>
+      </div>
+
+      <p class="story-line scroll-reveal">ダッシャーには振り回されてしまったが、いよいよ大詰め。<br>あなたは、ダッシャーの作った２つの謎を解いて、<span data-secret-hint="hint5">プレゼント</span>のありかを特定する。</p>
 
       <div class="ai-speech scroll-reveal">
         <p class="story-line scroll-reveal">必須ではありませんが、いくつかSQLのテクニックを教えます。</p>
-        <p class="story-line scroll-reveal">ORDER BYを使うとデータの出力順を変更することができます。机上でデータの並び順を変えても構いませんが、良ければ使ってみてください。</p>
-        <p class="story-line scroll-reveal">DECODE関数を使うとマスターデータの変換を行ってくれます。</p>
-        <p class="story-line scroll-reveal">LEFT関数/RIGHT関数を使うと任意の桁で文字を切り取ることができます。</p>
+        <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('ORDER BY', event)">ORDER BY</a>を使うとデータの出力順を変更することができます。机上でデータの並び順を変えても構いませんが、良ければ使ってみてください。</p>
+        <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('DECODE', event)">DECODE</a><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('関数', event)">関数</a>を使うとマスターデータの変換を行ってくれます。</p>
+        <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('LEFT', event)">LEFT</a>関数/<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('RIGHT', event)">RIGHT</a>関数を使うと任意の桁で文字を切り取ることができます。</p>
       </div>
 
       <h2 class="scroll-reveal">#4-1 t_access_logsのナゾ</h2>
@@ -81,13 +90,12 @@
 褒めてあげましょう。
 
 これが最後の問題。
-これは私からあなたへの挑戦状です。
 
 ２つのテーブルに２つずつ、言葉を隠しました。
 全部で４つの言葉を組み合わせて、
 プレゼントを探しあててください。
 
-今までのページにもメッセージを５つ隠しておきました。
+今までのページにメッセージを５つ隠しました。
 隠したメッセージが見たければ、全てのページに登場する
 ５文字の言葉を２回タップしてごらん。
 
