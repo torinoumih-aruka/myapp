@@ -28,7 +28,7 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV1] [NET: ISOLATED]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph]
     </div>
 
     <h1 class="scroll-reveal">=1章 プレゼント配送データの確認=</h1>
@@ -48,7 +48,7 @@
     <h2 class="scroll-reveal">#1.SQLの「<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('SELECT', event)">SELECT</a>文」を実行してみよう</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* 画面下部の「SQL端末を開く」から、"select * from t_presents" を実行してみよう */</p>
+      <p class="step_msg">画面下部の「SQL端末を開く」から、"select * from t_presents" を実行してみよう</p>
       <p class="mini_msg">（「Table Lists」からテーブル定義（t_presents / m_users）を確認できます。）</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
@@ -56,18 +56,18 @@
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 実行結果から、recipient_idが0626のデータを探し、location_id項目の値を回答に入力しよう */</p>
-      <input type="text" id="answerInput" class="win98-input" placeholder="location_idを入力">
+      <p class="step_msg">実行結果から、recipient_idが0626のデータを探し、location_id項目の値を回答に入力しよう</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
-        <div>&gt; RECORD CONFIRMED : location_id = "th"</div>
+        <div>&gt; location_id = "th"</div>
         <div class="ai-speech">
             <p class="story-line">確認ありがとうございます。<br>ですが、その配送先ID『th』には見覚えがありません。やはり、データが改ざんされている可能性が高いです。調査を進めるため、アクセスログの調査権限を開放します。お待ちください…</p>
         </div>
         <div style="margin-top: 12px;">
-          <a id="nextChapterLink" href="chapter2.html?key=th" class="win98-btn">Chapter 2 へ進む &gt;&gt;</a>
+          <a id="nextChapterLink" href="chapter2.html?key=th" class="win98-btn">2章へ進む &gt;&gt;</a>
         </div>
       </div>
     </div>
@@ -103,7 +103,7 @@
     SantaUI.init({
       chapter: 1,
       requiredKey: "902777",
-      sqlPlaceholder: "例: select * from t_presents",
+      sqlPlaceholder: "",
       steps: [
         {
           id: "step1",

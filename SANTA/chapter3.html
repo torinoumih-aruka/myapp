@@ -28,61 +28,51 @@
 
   <main class="container">
     <div class="sys-header">
-      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph] [AUTH: LV2] [PHASE: 3/4]
+      SYS://S.A.N.T.A._NETWORK [USER: AJ1U48 / Rudolph]
     </div>
 
-    <h1 class="scroll-reveal">=3章　犯人は誰=</h1>
+    <h1 class="scroll-reveal">=3章 犯人は誰=</h1>
     <div class="story-flow">
       <p class="story-line scroll-reveal">レインディアの調査結果は意外な内容だった。</p>
 
-    <pre class="sql-sample scroll-reveal">select
-  number
-  ,user_id
-  ,decode(user_id,'m_users') as user_nm
-  ,screen_id
-  ,decode(screen_id,'m_screen') as scrn_nm
-  ,accessed_at
-from 
-  t_access_logs 
-where 
-  target_id = '0626'
-and accessed_at like '2026-12-%'</pre>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">スナップショットを照合したところ、プランサーは犯人ではないようです。<br>プランサーの操作の <span class="highlight">さらに後</span> に、誰かがもう一度データを書き換えているようです。</p>
+        <p class="story-line scroll-reveal">アクセスログを見たとき、あなたの方で何か気になったことはありませんでしたか？</p>
+      </div>
 
-        <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">スナップショットを照合したところ、プランサーは犯人ではないようです。<br>プランサーの操作の <span class="highlight">さらに後</span> に、誰かがもう一度データを書き換えているようです。</p>
-          <p class="story-line scroll-reveal">アクセスログを見たとき、あなたの方で何か気になったことはありませんでしたか？</p>
-        </div>
+      <p class="story-line scroll-reveal">あなたは先ほどのt_access_logs調査を思い返し、<span class="t_access_logs">number</span>の番号がいくつも抜け落ちていることをレインディアに伝えた。</p>
 
-        <p class="story-line scroll-reveal">あなたは先ほどの <span class="highlight">t_access_logs</span> を思い返し、<span class="keyword">number</span>（連番）の番号が、いくつも抜け落ちていることをレインディアに伝えた。</p>
-
-        <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">なるほど…。より高い権限で記録された操作ログが、権限レベル不足で非表示になっているようですね。<br>アクセス権限レベルを更に引き上げました。もう一度 <span class="highlight">t_access_logs</span> 調査してみましょう。</p>
-        </div>
+      <div class="ai-speech scroll-reveal">
+        <p class="story-line scroll-reveal">より高い権限で記録された操作ログが、権限レベル不足で非表示になっているようですね。<br>アクセス権限レベルを更に引き上げました。もう一度 <span class="highlight">t_access_logs</span> 調査してみましょう。</p>
+      </div>
 
     </div>
 
     <h2 class="scroll-reveal">#3 真の改ざん犯を特定しよう</h2>
 
     <div class="scroll-reveal">
-      <p class="step_msg">/* step1 画面下部のSQL端末を開き、権限レベルアップ後の t_access_logs を再調査しよう */</p>
-      <p class="mini_msg">※プランサー（2026-12-01 00:05:12）の変更後に、受取人 0626 のデータを変更したユーザを探し、m_users で名前を確認してください。</p>
+      <p class="step_msg">画面下部のSQL端末を開き、もう一度t_access_logsを再調査しよう。権限レベルが上がっているので、表示されるデータが増えるはずだ。</p>
+      <p class="step_msg">プランサー(DJ1U51)の最後の操作時間（2026-12-01 01:07:22）の変更後に、<BR>受取人が<span class="highlight">あなた</span>(0626)のデータを、<BR><span class="highlight">受取人情報変更画面</span>(SC_003)で変更したユーザを探し、<br>m_usersで名前を確認してください。</p>
       <div class="sql-launch-hint">
         <button type="button" class="win98-btn sql-inline-btn" onclick="SantaUI.openSqlConsole()">[&gt;_] SQL端末を開く</button>
       </div>
     </div>
 
     <div class="answer-box scroll-reveal">
-      <p class="step_msg">/* step2 プランサーの変更後にデータを書き換えた犯人の名前を入力しよう */</p>
-      <input type="text" id="answerInput" class="win98-input" placeholder="犯人の名前を入力（カタカナ）">
+      <p class="step_msg">プランサーの変更後にデータを書き換えた犯人の名前を入力しよう</p>
+      <input type="text" id="answerInput" class="win98-input" placeholder="">
       <p id="answerError" class="error_msg"></p>
       <button type="button" id="answerBtn" class="win98-btn" onclick="SantaUI.checkAnswer()">回答を送信</button>
 
       <div id="clearBox" class="success_msg">
-        <div>&gt; TRUE CULPRIT IDENTIFIED : BJ1U49 (ダッシャー)</div>
-        <div>プランサーの操作後にデータを書き換えていたのは…『ダッシャー』だったのですね。</div>
-        <div>しかも、ダッシャーのログには不自然な共通点があります。最終チャプターで真相と<span data-secret-hint="hint4">プレゼント</span>のありかを突き止めましょう！</div>
+        <div>&gt; ダッシャー</div>
+
+        <div class="ai-speech">
+          <p class="story-line">プランサーの操作後にデータを書き換えていたのは『ダッシャー』だったのですね。</p>
+          <p class="story-line">彼が<span data-secret-hint="hint4">プレゼント</span>の配送先を書き換えるなんて…何か理由があったのでしょうか。</p>
+        </div>
         <div style="margin-top: 12px;">
-          <a id="nextChapterLink" href="chapter4.html?key=%E3%83%80%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC" class="win98-btn">Chapter 4 (FINAL) へ進む &gt;&gt;</a>
+          <a id="nextChapterLink" href="chapter4.html?key=%E3%83%80%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC" class="win98-btn">最終章に進む &gt;&gt;</a>
         </div>
       </div>
     </div>
@@ -118,7 +108,7 @@ and accessed_at like '2026-12-%'</pre>
     SantaUI.init({
       chapter: 3,
       requiredKey: "プランサー",
-      sqlPlaceholder: "例: select * from t_access_logs where target_id = '0626' order by seq asc",
+      sqlPlaceholder: "",
       steps: [
         {
           id: "step1",
@@ -129,7 +119,7 @@ and accessed_at like '2026-12-%'</pre>
           nextLinkId: "nextChapterLink",
           nextPageUrl: "chapter4.html",
           answer: ["ダッシャー", "だっしゃー"],
-          errorMsg: "ERROR: 回答が一致しません。プランサーの変更後に target_id = '0626' を変更したユーザ名を m_users で確認してください。"
+          errorMsg: "ERROR: 回答が一致しません。"
         }
       ]
     });

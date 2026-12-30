@@ -33,7 +33,7 @@ window.SantaUI = (function () {
     {
       key: "WHERE",
       title: "用語ヒント：WHERE",
-      description: "SELECT命令をする際に、データを特定の条件で絞り込むための命令です。文法はFROM句の後ろに「WHERE 項目名1=条件1 [[AND/OR] 項目名2=条件2]」。例えば、select * from t_presents where target_id = '0626'と書くと、target_idが0626のデータだけで絞り込まれます。"
+      description: "SELECT命令をする際に、データを特定の条件で絞り込むためのキーワードです。文法はFROM句の後ろに「WHERE 項目名1=条件1 [[AND/OR] 項目名2=条件2]」。例えば、select * from t_presents where target_id = '0626'と書くと、target_idが0626のデータだけで絞り込まれます。"
     },
     {
       key: "演算子",
@@ -59,6 +59,26 @@ window.SantaUI = (function () {
       key: "ORDER BY",
       title: "用語ヒント：ORDER BY",
       description: "SELECT命令をする際に、データの表示順を指定するための命令です。文法はSELECT文の末尾に「ORDER BY 項目名1[,項目名2]」。例えば、select * from t_presents where target_id = '0626' order by updated_atと書くと、target_idが0626だけで絞り込まれたデータがupdated_atの昇順で表示されます。"
+    },
+    {
+      key: "関数",
+      title: "用語ヒント：関数",
+      description: "特定の処理を行う機能のことを言います。このゲームでは、DECODE,LEFT,RIGHT関数が使用できます。"
+    },
+    {
+      key: "DECODE",
+      title: "用語ヒント：DECODE",
+      description: "マスターの内容をマッピングさせて、SELECT結果に表示させる関数です。例えば、select decode(screen_id,'m_screen') from t_access_logs と書くと、screen_idに対応した名前をm_screenマスターから取り出して表示します。\n※本来のDECODE関数とは引数が異なります。"
+    },
+    {
+      key: "LEFT",
+      title: "用語ヒント：LEFT",
+      description: "文字列の左からN桁を取り出す関数です。例えば、select left(accessed_at,10) from t_access_logs と書くとaccessed_atの先頭10桁(YYYY-MM-DD)のみを表示します。"
+    },
+    {
+      key: "RIGHT",
+      title: "用語ヒント：RIGHT",
+      description: "文字列の右からN桁を取り出す関数です。例えば、select left(accessed_at,8) from t_access_logs と書くとaccessed_atの末尾8桁(HH:mm:SS)のみを表示します。"
     },
     {
       key: "マスター",
