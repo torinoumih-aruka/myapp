@@ -75,7 +75,7 @@
       <div class="story-flow">
         <div class="ai-speech scroll-reveal">
           <p class="story-line scroll-reveal">データ量が多いので<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('WHERE', event)">WHERE</a>を使用してデータを絞り込みましょう。</p>          
-          <p class="story-line scroll-reveal">アクセスログには受取人ID(target_id)という項目があるので、<span class="keyword">target_id = '0626'</span>とWHERE条件を書けば絞り込めると思います。</p>
+          <p class="story-line scroll-reveal">アクセスログには受取人ID(target_id)という項目があるので、<span class="highlight">target_id = '0626'</span>とWHERE条件を書けば絞り込めると思います。</p>
         </div>
       </div>
 
@@ -112,7 +112,7 @@
 
       <div class="story-flow">
         <div class="ai-speech scroll-reveal">
-          <p class="story-line scroll-reveal">改ざんが起きたのは<span class="keyword">2026年12月</span>に入ってからという事が分かっています。<br>先ほどのSQLに更に条件 <span class="keyword">accessed_at like '2026-12%'</span> を追加して絞り込んでみましょう。</p>
+          <p class="story-line scroll-reveal">改ざんが起きたのは<span class="highlight">2026年12月</span>に入ってからという事が分かっています。<br>先ほどのSQLに更に条件 <span class="highlight">accessed_at like '2026-12%'</span> を追加して絞り込んでみましょう。</p>
           <p class="story-line scroll-reveal"><a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('AND', event)">AND</a>で条件をつなげ、<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('LIKE', event)">LIKE</a> <a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('演算子', event)">演算子</a>を使って期間の絞り込みを追加しましょう。</p>
         </div>
       </div>
@@ -153,7 +153,7 @@
           <p class="story-line scroll-reveal">次は、実際にデータを書き換えられる『<span class="highlight">受取人情報変更画面</span>』を操作したユーザで絞り込んでみましょう。</p>
           <p class="story-line scroll-reveal">まず、受取人情報変更画面の画面IDをハッキリさせておく必要があるので、画面<a href="#" class="keyword term-link" onclick="SantaUI.openTermHintModal('マスター', event)">マスター</a>（<span class="highlight">m_screen</span>）を調べて、受取人情報変更画面のIDを調べましょう。</p>
           <p class="story-line scroll-reveal">ユーザIDに対応する名前を調べるときは、ユーザマスター（<span class="highlight">m_users</span>）をチェックしましょう。</p>       
-          <p class="story-line scroll-reveal">target_id='0626'のデータの中で、12月1日以降のログの中で、受取人情報変更画面を操作している人が一人だけいるはずです。その人の名前を回答してください。</p>
+          <p class="story-line scroll-reveal"><span class="highlight">target_id='0626'</span>且つ、<span class="highlight">12月</span>のログの中で、<span class="highlight">受取人情報変更画面</span>を操作している人が一人だけいるはずです。その人の名前を回答してください。</p>
         </div>
       </div>
 
