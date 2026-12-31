@@ -34,16 +34,16 @@ window.SantaData = (function () {
         { _chapters: [1, 2, 3, 4], presents_id: "PR_002", location_id: "JP_OS_04", recipient_id: "0315", updated_at: "2026-11-28 21:04:33" },
 
         // Chapter 4 で権限レベルアップにより追加表示される 0626 のレコード（物理順は意図的にバラバラ）
-        { _chapters: [4],          presents_id: "PR_006", location_id: "tk",       recipient_id: "0626", updated_at: "2026-12-03 00:20:00" },
+        { _chapters: [4],          presents_id: "PR_006", location_id: "tk",       recipient_id: "0626", updated_at: "2026-12-03 00:00:00" },
 
         // Chapter 1〜4 共通で表示される 0626 の1レコード（Chapter 1〜3 では 0626 はこの1件のみヒット）
-        { _chapters: [1, 2, 3, 4], presents_id: "PR_003", location_id: "th",       recipient_id: "0626", updated_at: "2026-12-01 00:10:00" },
+        { _chapters: [1, 2, 3, 4], presents_id: "PR_003", location_id: "th",       recipient_id: "0626", updated_at: "2026-12-01 00:00:00" },
 
         { _chapters: [1, 2, 3, 4], presents_id: "PR_004", location_id: "JP_NG_02", recipient_id: "0812", updated_at: "2026-11-29 22:41:19" },
 
         // Chapter 4 追加レコード（updated_at昇順で th, ea, tk, oo になる）
         { _chapters: [4],          presents_id: "PR_007", location_id: "oo",       recipient_id: "0626", updated_at: "2026-12-04 00:00:00" },
-        { _chapters: [4],          presents_id: "PR_005", location_id: "ea",       recipient_id: "0626", updated_at: "2026-12-02 00:50:00" },
+        { _chapters: [4],          presents_id: "PR_005", location_id: "ea",       recipient_id: "0626", updated_at: "2026-12-02 00:00:00" },
 
         { _chapters: [1, 2, 3, 4], presents_id: "PR_008", location_id: "JP_FK_09", recipient_id: "1124", updated_at: "2026-12-01 09:30:11" }
       ]

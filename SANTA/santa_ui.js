@@ -105,7 +105,7 @@ window.SantaUI = (function () {
     {
       key: "hint2",
       title: "ダッシャーのヒント２",
-      description: "五十音表が必要"
+      description: "どちらかのテーブルは、五十音表が必要"
     },
     {
       key: "hint3",
